@@ -109,6 +109,9 @@ public class User {
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Reaction> reactions = new ArrayList<>();
     
+    /** Estado en línea del usuario (relación 1:1 con UserOnlineStatus) */
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    private UserOnlineStatus onlineStatus;
 
     
     // ==================== CONSTRUCTORES ====================
@@ -184,6 +187,8 @@ public class User {
     public List<Reaction> getReactions() { return reactions; }
     public void setReactions(List<Reaction> reactions) { this.reactions = reactions; }
     
+    public UserOnlineStatus getOnlineStatus() { return onlineStatus; }
+    public void setOnlineStatus(UserOnlineStatus onlineStatus) { this.onlineStatus = onlineStatus; }
 
 }
 
