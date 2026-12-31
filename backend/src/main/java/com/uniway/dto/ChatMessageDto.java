@@ -22,6 +22,7 @@ public class ChatMessageDto {
     private LocalDateTime deliveredAt;
     private LocalDateTime readAt;
     private Boolean isRead;
+    private String tempId;
     
     // Constructors
     public ChatMessageDto() {}
@@ -150,5 +151,13 @@ public class ChatMessageDto {
     
     public void setIsRead(Boolean isRead) {
         this.isRead = isRead;
+    }
+    
+    public String getTempId() {
+        return tempId;
+    }
+    
+    public void setTempId(String tempId) {
+        this.tempId = tempId;
     }
 }

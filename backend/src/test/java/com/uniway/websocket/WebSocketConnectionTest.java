@@ -1,5 +1,6 @@
 package com.uniway.websocket;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.uniway.entity.User;
 import com.uniway.repository.UserRepository;
 import com.uniway.service.OnlineStatusService;
@@ -43,6 +44,9 @@ public class WebSocketConnectionTest {
     @Autowired
     private OnlineStatusService onlineStatusService;
     
+    @Autowired
+    private ObjectMapper objectMapper;
+    
     private WebSocketStompClient stompClient;
     private String wsUrl;
     private User testUser;
@@ -52,14 +56,17 @@ public class WebSocketConnectionTest {
     void setUp() {
         // Create WebSocket STOMP client
         stompClient = new WebSocketStompClient(new StandardWebSocketClient());
-        stompClient.setMessageConverter(new MappingJackson2MessageConverter());
+        MappingJackson2MessageConverter converter = new MappingJackson2MessageConverter();
+        converter.setObjectMapper(objectMapper);
+        stompClient.setMessageConverter(converter);
         
         wsUrl = String.format("ws://localhost:%d/ws", port);
         
         // Create test user
+        String uid = UUID.randomUUID().toString();
         testUser = new User();
-        testUser.setId(UUID.randomUUID().toString());
-        testUser.setEmail("websocket.test@uniandes.edu.co");
+        testUser.setId(uid);
+        testUser.setEmail("websocket.test." + uid + "@uniandes.edu.co");
         testUser.setPasswordHash(passwordEncoder.encode("password123"));
         testUser.setFullName("WebSocket Test User");
         testUser.setRole(com.uniway.entity.UserRole.STUDENT);
@@ -133,6 +140,17 @@ public class WebSocketConnectionTest {
             }
             
             @Override
+            public void handleException(StompSession session, StompCommand command,
+                                        StompHeaders headers, byte[] payload, Throwable exception) {
+                errorFuture.complete(exception);
+            }
+            
+            @Override
+            public void handleFrame(StompHeaders headers, Object payload) {
+                errorFuture.complete(new RuntimeException("STOMP ERROR frame received: " + headers));
+            }
+            
+            @Override
             public void handleTransportError(StompSession session, Throwable exception) {
                 errorFuture.complete(exception);
             }
@@ -146,9 +164,10 @@ public class WebSocketConnectionTest {
     @Test
     void testMultipleUsersCanConnectSimultaneously() throws Exception {
         // Given: Two different users
+        String uid2 = UUID.randomUUID().toString();
         User user2 = new User();
-        user2.setId(UUID.randomUUID().toString());
-        user2.setEmail("websocket.test2@uniandes.edu.co");
+        user2.setId(uid2);
+        user2.setEmail("websocket.test2." + uid2 + "@uniandes.edu.co");
         user2.setPasswordHash(passwordEncoder.encode("password123"));
         user2.setFullName("WebSocket Test User 2");
         user2.setRole(com.uniway.entity.UserRole.STUDENT);

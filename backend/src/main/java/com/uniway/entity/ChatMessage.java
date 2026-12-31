@@ -3,7 +3,6 @@ package com.uniway.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import org.springframework.data.annotation.CreatedDate;
 
 import java.time.LocalDateTime;
 
@@ -53,8 +52,7 @@ public class ChatMessage {
     
     // ==================== TIMESTAMPS ====================
     
-    /** Fecha y hora cuando se envió el mensaje (se establece automáticamente) */
-    @CreatedDate
+    /** Fecha y hora cuando se envió el mensaje (auto-inicializada en @PrePersist si es nula) */
     @Column(name = "sent_at", nullable = false, updatable = false)
     private LocalDateTime sentAt;
     
@@ -68,9 +66,33 @@ public class ChatMessage {
     
     // ==================== ESTADO ====================
     
-    /** Indica si el mensaje ha sido eliminado (soft delete) */
+    /** Indica si el mensaje ha sido eliminado globalmente (soft delete) */
     @Column(name = "is_deleted", nullable = false)
     private Boolean isDeleted = false;
+    
+    /** Indica si el remitente eliminó la conversación para sí mismo (Req 7.8) */
+    @Column(name = "deleted_by_sender", nullable = false)
+    private Boolean deletedBySender = false;
+    
+    /** Indica si el destinatario eliminó la conversación para sí mismo (Req 7.8) */
+    @Column(name = "deleted_by_receiver", nullable = false)
+    private Boolean deletedByReceiver = false;
+    
+    @PrePersist
+    protected void onCreate() {
+        if (this.sentAt == null) {
+            this.sentAt = LocalDateTime.now();
+        }
+        if (this.isDeleted == null) {
+            this.isDeleted = false;
+        }
+        if (this.deletedBySender == null) {
+            this.deletedBySender = false;
+        }
+        if (this.deletedByReceiver == null) {
+            this.deletedByReceiver = false;
+        }
+    }
     
     // ==================== CONSTRUCTORES ====================
     
@@ -120,6 +142,18 @@ public class ChatMessage {
     
     public Boolean getIsDeleted() { return isDeleted; }
     public void setIsDeleted(Boolean isDeleted) { this.isDeleted = isDeleted; }
+    
+    public Boolean getDeletedBySender() { return deletedBySender; }
+    public void setDeletedBySender(Boolean deletedBySender) { this.deletedBySender = deletedBySender; }
+    
+    public Boolean getDeletedByReceiver() { return deletedByReceiver; }
+    public void setDeletedByReceiver(Boolean deletedByReceiver) { this.deletedByReceiver = deletedByReceiver; }
+    
+    public boolean isDeletedForUser(String userId) {
+        if (Boolean.TRUE.equals(isDeleted)) return true;
+        if (userId != null && userId.equals(senderId) && Boolean.TRUE.equals(deletedBySender)) return true;
+        return userId != null && userId.equals(receiverId) && Boolean.TRUE.equals(deletedByReceiver);
+    }
     
     // ==================== MÉTODOS DE UTILIDAD ====================
     

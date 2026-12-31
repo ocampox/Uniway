@@ -10,24 +10,19 @@ import java.time.LocalDateTime
 // REQUEST DTOs
 // ============================================================================
 
-/**
- * DTO para enviar un mensaje de chat.
- * Requirements: 6.1
- */
 data class SendMessageDto(
     @SerializedName("receiverId")
     val receiverId: String,
-    
+
     @SerializedName("content")
-    val content: String
+    val content: String,
+
+    @SerializedName("tempId")
+    val tempId: String? = null
 )
 
-/**
- * DTO para marcar mensajes como leídos.
- * Requirements: 10.2
- */
 data class MarkAsReadDto(
-    @SerializedName("friendId")
+    @SerializedName("conversationWithUserId")
     val friendId: String
 )
 
@@ -35,161 +30,154 @@ data class MarkAsReadDto(
 // RESPONSE DTOs
 // ============================================================================
 
-/**
- * DTO de respuesta para un mensaje de chat.
- * Requirements: 6.1, 6.5
- */
 data class ChatMessageResponseDto(
     @SerializedName("id")
     val id: String,
-    
+
+    @SerializedName("tempId")
+    val tempId: String? = null,
+
     @SerializedName("senderId")
     val senderId: String,
-    
+
     @SerializedName("senderName")
-    val senderName: String,
-    
+    val senderName: String? = null,
+
     @SerializedName("senderProfileUrl")
-    val senderProfileUrl: String?,
-    
+    val senderProfileUrl: String? = null,
+
     @SerializedName("receiverId")
     val receiverId: String,
-    
+
     @SerializedName("receiverName")
-    val receiverName: String,
-    
+    val receiverName: String? = null,
+
     @SerializedName("receiverProfileUrl")
-    val receiverProfileUrl: String?,
-    
+    val receiverProfileUrl: String? = null,
+
     @SerializedName("content")
     val content: String,
-    
+
     @SerializedName("sentAt")
-    val sentAt: String,
-    
+    val sentAt: String?,
+
     @SerializedName("deliveredAt")
-    val deliveredAt: String?,
-    
+    val deliveredAt: String? = null,
+
     @SerializedName("readAt")
-    val readAt: String?,
-    
+    val readAt: String? = null,
+
     @SerializedName("isRead")
     val isRead: Boolean = false
 ) {
-    /**
-     * Convierte el DTO a modelo de dominio.
-     */
     fun toModel(currentUserId: String): ChatMessage {
         val status = when {
-            readAt != null -> MessageStatus.READ
+            readAt != null || isRead -> MessageStatus.READ
             deliveredAt != null -> MessageStatus.DELIVERED
             else -> MessageStatus.SENT
         }
-        
+
         return ChatMessage(
             id = id,
             senderId = senderId,
-            senderName = senderName,
+            senderName = senderName ?: "",
             senderProfileUrl = senderProfileUrl,
             receiverId = receiverId,
-            receiverName = receiverName,
+            receiverName = receiverName ?: "",
             receiverProfileUrl = receiverProfileUrl,
             content = content,
-            sentAt = LocalDateTime.parse(sentAt),
-            deliveredAt = deliveredAt?.let { LocalDateTime.parse(it) },
-            readAt = readAt?.let { LocalDateTime.parse(it) },
+            sentAt = parseIsoLocalDateTime(sentAt) ?: LocalDateTime.now(),
+            deliveredAt = parseIsoLocalDateTime(deliveredAt),
+            readAt = parseIsoLocalDateTime(readAt),
             status = status,
-            isSentByMe = senderId == currentUserId
+            isSentByMe = senderId == currentUserId,
+            tempId = tempId
         )
     }
 }
 
 /**
- * DTO de respuesta para una conversación.
- * Requirements: 7.1, 7.2
+ * DTO de respuesta para una conversación alineado con ConversationDto del backend.
  */
 data class ConversationResponseDto(
     @SerializedName("friendId")
     val friendId: String,
-    
+
     @SerializedName("friendName")
     val friendName: String,
-    
+
     @SerializedName("friendEmail")
-    val friendEmail: String,
-    
+    val friendEmail: String? = null,
+
     @SerializedName("friendProfileUrl")
-    val friendProfileUrl: String?,
-    
+    val friendProfileUrl: String? = null,
+
+    @SerializedName("friendProgram")
+    val friendProgram: String? = null,
+
     @SerializedName("isOnline")
     val isOnline: Boolean = false,
-    
+
     @SerializedName("lastSeen")
-    val lastSeen: String?,
-    
+    val lastSeen: String? = null,
+
     @SerializedName("lastMessage")
-    val lastMessage: ChatMessageResponseDto,
-    
+    val lastMessage: String? = null,
+
+    @SerializedName("lastMessageTime")
+    val lastMessageTime: String? = null,
+
+    @SerializedName("lastMessageSenderId")
+    val lastMessageSenderId: String? = null,
+
     @SerializedName("unreadCount")
     val unreadCount: Int = 0
 ) {
-    /**
-     * Convierte el DTO a modelo de dominio.
-     */
     fun toModel(): Conversation {
         return Conversation(
             friendId = friendId,
             friendName = friendName,
-            friendEmail = friendEmail,
+            friendEmail = friendEmail ?: "",
             friendProfileUrl = friendProfileUrl,
             isOnline = isOnline,
-            lastSeen = lastSeen?.let { LocalDateTime.parse(it) },
-            lastMessageContent = lastMessage.content,
-            lastMessageTime = LocalDateTime.parse(lastMessage.sentAt),
-            lastMessageSenderId = lastMessage.senderId,
+            lastSeen = parseIsoLocalDateTime(lastSeen),
+            lastMessageContent = lastMessage ?: "",
+            lastMessageTime = parseIsoLocalDateTime(lastMessageTime) ?: LocalDateTime.now(),
+            lastMessageSenderId = lastMessageSenderId ?: friendId,
             unreadCount = unreadCount
         )
     }
 }
 
-/**
- * DTO de respuesta para lista de conversaciones.
- */
 data class ConversationListResponseDto(
     @SerializedName("conversations")
-    val conversations: List<ConversationResponseDto>,
-    
-    @SerializedName("totalCount")
-    val totalCount: Int
+    val conversations: List<ConversationResponseDto> = emptyList(),
+
+    @SerializedName(value = "totalCount", alternate = ["count"])
+    val totalCount: Int = 0
 )
 
-/**
- * DTO de respuesta para lista de mensajes.
- */
 data class MessageListResponseDto(
     @SerializedName("messages")
-    val messages: List<ChatMessageResponseDto>,
-    
-    @SerializedName("totalCount")
-    val totalCount: Int,
-    
-    @SerializedName("page")
-    val page: Int,
-    
+    val messages: List<ChatMessageResponseDto> = emptyList(),
+
+    @SerializedName(value = "totalCount", alternate = ["totalMessages"])
+    val totalCount: Int = 0,
+
+    @SerializedName(value = "page", alternate = ["currentPage"])
+    val page: Int = 0,
+
     @SerializedName("pageSize")
-    val pageSize: Int,
-    
+    val pageSize: Int = 50,
+
     @SerializedName("hasMore")
-    val hasMore: Boolean
+    val hasMore: Boolean = false
 )
 
-/**
- * DTO de respuesta para contador de mensajes no leídos.
- */
 data class UnreadCountResponseDto(
-    @SerializedName("totalUnread")
-    val totalUnread: Int,
-    
+    @SerializedName(value = "totalUnread", alternate = ["count"])
+    val totalUnread: Int = 0,
+
     @SerializedName("conversationsWithUnread")
-    val conversationsWithUnread: Int
+    val conversationsWithUnread: Int = 0
 )

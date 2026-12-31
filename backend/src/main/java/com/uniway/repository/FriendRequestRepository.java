@@ -3,10 +3,12 @@ package com.uniway.repository;
 import com.uniway.entity.FriendRequest;
 import com.uniway.entity.RequestStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -67,6 +69,33 @@ public interface FriendRequestRepository extends JpaRepository<FriendRequest, St
      * @return Número de solicitudes pendientes
      */
     long countByReceiverIdAndStatus(String receiverId, RequestStatus status);
+    
+    @Query("SELECT fr FROM FriendRequest fr WHERE fr.receiverId = :receiverId " +
+           "AND fr.status = :status AND fr.isIgnored = false AND fr.createdAt >= :minCreatedAt " +
+           "ORDER BY fr.createdAt DESC")
+    List<FriendRequest> findVisibleRequestsByReceiverAndStatusSince(
+        @Param("receiverId") String receiverId,
+        @Param("status") RequestStatus status,
+        @Param("minCreatedAt") LocalDateTime minCreatedAt
+    );
+    
+    @Query("SELECT COUNT(fr) FROM FriendRequest fr WHERE fr.receiverId = :receiverId " +
+           "AND fr.status = :status AND fr.isIgnored = false AND fr.createdAt >= :minCreatedAt")
+    long countVisibleRequestsByReceiverAndStatusSince(
+        @Param("receiverId") String receiverId,
+        @Param("status") RequestStatus status,
+        @Param("minCreatedAt") LocalDateTime minCreatedAt
+    );
+    
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE FriendRequest fr SET fr.status = :expiredStatus, fr.updatedAt = :now " +
+           "WHERE fr.status = :pendingStatus AND fr.createdAt < :cutoff")
+    int expireRequestsOlderThan(
+        @Param("pendingStatus") RequestStatus pendingStatus,
+        @Param("expiredStatus") RequestStatus expiredStatus,
+        @Param("cutoff") LocalDateTime cutoff,
+        @Param("now") LocalDateTime now
+    );
     
     // ==================== CONSULTAS POR REMITENTE ====================
     
@@ -211,6 +240,7 @@ public interface FriendRequestRepository extends JpaRepository<FriendRequest, St
      * @param userId1 ID del primer usuario
      * @param userId2 ID del segundo usuario
      */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("DELETE FROM FriendRequest fr WHERE " +
            "((fr.senderId = :userId1 AND fr.receiverId = :userId2) OR " +
            " (fr.senderId = :userId2 AND fr.receiverId = :userId1))")
@@ -235,6 +265,7 @@ public interface FriendRequestRepository extends JpaRepository<FriendRequest, St
      * 
      * @param userId ID del usuario
      */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("DELETE FROM FriendRequest fr WHERE " +
            "fr.senderId = :userId OR fr.receiverId = :userId")
     void deleteAllByUserId(@Param("userId") String userId);

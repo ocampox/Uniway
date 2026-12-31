@@ -19,5 +19,8 @@ public enum RequestStatus {
     ACCEPTED,
     
     /** La solicitud fue rechazada */
-    REJECTED
+    REJECTED,
+    
+    /** La solicitud expiró automáticamente tras 30 días sin respuesta (Req 2.7) */
+    EXPIRED
 }

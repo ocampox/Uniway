@@ -66,8 +66,9 @@ public class OnlineStatusService {
         status.setLastSeen(now);
         onlineStatusRepository.save(status);
         
-        // Broadcast online status to all users
-        broadcastStatusChange(userId, true, now);
+        if (!Boolean.TRUE.equals(status.getHideOnlineStatus())) {
+            broadcastStatusChange(userId, true, now);
+        }
     }
     
     /**
@@ -94,8 +95,9 @@ public class OnlineStatusService {
         status.setLastSeen(now);
         onlineStatusRepository.save(status);
         
-        // Broadcast offline status to all users
-        broadcastStatusChange(userId, false, now);
+        if (!Boolean.TRUE.equals(status.getHideOnlineStatus())) {
+            broadcastStatusChange(userId, false, now);
+        }
     }
     
     /**

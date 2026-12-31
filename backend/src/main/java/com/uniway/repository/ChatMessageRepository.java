@@ -55,6 +55,8 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, String
      */
     @Query("SELECT m FROM ChatMessage m " +
            "WHERE m.isDeleted = false " +
+           "AND NOT (m.senderId = :userId1 AND m.deletedBySender = true) " +
+           "AND NOT (m.receiverId = :userId1 AND m.deletedByReceiver = true) " +
            "AND ((m.senderId = :userId1 AND m.receiverId = :userId2) " +
            "OR (m.senderId = :userId2 AND m.receiverId = :userId1)) " +
            "ORDER BY m.sentAt DESC")
@@ -77,6 +79,8 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, String
      */
     @Query("SELECT m FROM ChatMessage m " +
            "WHERE m.isDeleted = false " +
+           "AND NOT (m.senderId = :userId1 AND m.deletedBySender = true) " +
+           "AND NOT (m.receiverId = :userId1 AND m.deletedByReceiver = true) " +
            "AND ((m.senderId = :userId1 AND m.receiverId = :userId2) " +
            "OR (m.senderId = :userId2 AND m.receiverId = :userId1)) " +
            "ORDER BY m.sentAt DESC " +
@@ -105,6 +109,7 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, String
            "AND m.senderId = :senderId " +
            "AND m.readAt IS NULL " +
            "AND m.isDeleted = false " +
+           "AND m.deletedByReceiver = false " +
            "ORDER BY m.sentAt ASC")
     List<ChatMessage> findUnreadMessages(
         @Param("receiverId") String receiverId,
@@ -125,7 +130,8 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, String
            "WHERE m.receiverId = :receiverId " +
            "AND m.senderId = :senderId " +
            "AND m.readAt IS NULL " +
-           "AND m.isDeleted = false")
+           "AND m.isDeleted = false " +
+           "AND m.deletedByReceiver = false")
     long countUnreadMessages(
         @Param("receiverId") String receiverId,
         @Param("senderId") String senderId
@@ -142,8 +148,16 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, String
     @Query("SELECT COUNT(m) FROM ChatMessage m " +
            "WHERE m.receiverId = :receiverId " +
            "AND m.readAt IS NULL " +
-           "AND m.isDeleted = false")
+           "AND m.isDeleted = false " +
+           "AND m.deletedByReceiver = false")
     long countAllUnreadMessages(@Param("receiverId") String receiverId);
+    
+    @Query("SELECT COUNT(DISTINCT m.senderId) FROM ChatMessage m " +
+           "WHERE m.receiverId = :receiverId " +
+           "AND m.readAt IS NULL " +
+           "AND m.isDeleted = false " +
+           "AND m.deletedByReceiver = false")
+    long countConversationsWithUnreadMessages(@Param("receiverId") String receiverId);
     
     // ==================== OPERACIONES DE ACTUALIZACIÓN ====================
     
@@ -160,7 +174,7 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, String
      * @param readAt Fecha y hora de lectura
      * @return Número de mensajes actualizados
      */
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE ChatMessage m " +
            "SET m.readAt = :readAt, " +
            "m.deliveredAt = CASE WHEN m.deliveredAt IS NULL THEN :readAt ELSE m.deliveredAt END " +
@@ -183,7 +197,7 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, String
      * @param deliveredAt Fecha y hora de entrega
      * @return Número de mensajes actualizados (0 o 1)
      */
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE ChatMessage m " +
            "SET m.deliveredAt = :deliveredAt " +
            "WHERE m.id = :messageId " +
@@ -204,7 +218,7 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, String
      * @param readAt Fecha y hora de lectura
      * @return Número de mensajes actualizados (0 o 1)
      */
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE ChatMessage m " +
            "SET m.readAt = :readAt, " +
            "m.deliveredAt = CASE WHEN m.deliveredAt IS NULL THEN :readAt ELSE m.deliveredAt END " +
@@ -229,7 +243,7 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, String
      * @param friendId ID del amigo con quien es la conversación
      * @return Número de mensajes marcados como eliminados
      */
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE ChatMessage m " +
            "SET m.isDeleted = true " +
            "WHERE (m.senderId = :userId AND m.receiverId = :friendId) " +
@@ -238,6 +252,31 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, String
         @Param("userId") String userId,
         @Param("friendId") String friendId
     );
+    
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE ChatMessage m " +
+           "SET m.deletedBySender = true " +
+           "WHERE m.senderId = :userId AND m.receiverId = :friendId " +
+           "AND m.deletedBySender = false")
+    int softDeleteSentMessagesForUser(
+        @Param("userId") String userId,
+        @Param("friendId") String friendId
+    );
+    
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE ChatMessage m " +
+           "SET m.deletedByReceiver = true " +
+           "WHERE m.receiverId = :userId AND m.senderId = :friendId " +
+           "AND m.deletedByReceiver = false")
+    int softDeleteReceivedMessagesForUser(
+        @Param("userId") String userId,
+        @Param("friendId") String friendId
+    );
+    
+    default int softDeleteConversationForUser(String userId, String friendId) {
+        return softDeleteSentMessagesForUser(userId, friendId) +
+               softDeleteReceivedMessagesForUser(userId, friendId);
+    }
     
     // ==================== CONSULTAS PARA LISTA DE CONVERSACIONES ====================
     
@@ -256,7 +295,8 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, String
            "WHEN m.senderId = :userId THEN m.receiverId " +
            "ELSE m.senderId END " +
            "FROM ChatMessage m " +
-           "WHERE (m.senderId = :userId OR m.receiverId = :userId) " +
+           "WHERE ((m.senderId = :userId AND m.deletedBySender = false) " +
+           "OR (m.receiverId = :userId AND m.deletedByReceiver = false)) " +
            "AND m.isDeleted = false")
     List<String> findConversationPartnerIds(@Param("userId") String userId);
 }

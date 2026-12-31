@@ -1,5 +1,6 @@
 package com.uniway.websocket;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.uniway.dto.TypingIndicatorDto;
 import com.uniway.dto.TypingStatusDto;
 import com.uniway.entity.Friendship;
@@ -49,6 +50,9 @@ public class WebSocketTypingEventTest {
     @Autowired
     private PasswordEncoder passwordEncoder;
     
+    @Autowired
+    private ObjectMapper objectMapper;
+    
     private WebSocketStompClient stompClient;
     private String wsUrl;
     private User user1;
@@ -57,14 +61,17 @@ public class WebSocketTypingEventTest {
     @BeforeEach
     void setUp() {
         stompClient = new WebSocketStompClient(new StandardWebSocketClient());
-        stompClient.setMessageConverter(new MappingJackson2MessageConverter());
+        MappingJackson2MessageConverter converter = new MappingJackson2MessageConverter();
+        converter.setObjectMapper(objectMapper);
+        stompClient.setMessageConverter(converter);
         
         wsUrl = String.format("ws://localhost:%d/ws", port);
         
         // Create user 1
+        String u1 = UUID.randomUUID().toString();
         user1 = new User();
-        user1.setId(UUID.randomUUID().toString());
-        user1.setEmail("user1@uniandes.edu.co");
+        user1.setId(u1);
+        user1.setEmail("user1." + u1 + "@uniandes.edu.co");
         user1.setPasswordHash(passwordEncoder.encode("password123"));
         user1.setFullName("User One");
         user1.setRole(com.uniway.entity.UserRole.STUDENT);
@@ -72,9 +79,10 @@ public class WebSocketTypingEventTest {
         user1 = userRepository.save(user1);
         
         // Create user 2
+        String u2 = UUID.randomUUID().toString();
         user2 = new User();
-        user2.setId(UUID.randomUUID().toString());
-        user2.setEmail("user2@uniandes.edu.co");
+        user2.setId(u2);
+        user2.setEmail("user2." + u2 + "@uniandes.edu.co");
         user2.setPasswordHash(passwordEncoder.encode("password123"));
         user2.setFullName("User Two");
         user2.setRole(com.uniway.entity.UserRole.STUDENT);
@@ -228,9 +236,10 @@ public class WebSocketTypingEventTest {
     @Test
     void testTypingIndicatorToNonFriendIsIgnored() throws Exception {
         // Given: Create a third user who is not a friend
+        String strangerUid = UUID.randomUUID().toString();
         User stranger = new User();
-        stranger.setId(UUID.randomUUID().toString());
-        stranger.setEmail("stranger@uniandes.edu.co");
+        stranger.setId(strangerUid);
+        stranger.setEmail("stranger." + strangerUid + "@uniandes.edu.co");
         stranger.setPasswordHash(passwordEncoder.encode("password123"));
         stranger.setFullName("Stranger User");
         stranger.setRole(com.uniway.entity.UserRole.STUDENT);
@@ -291,7 +300,8 @@ public class WebSocketTypingEventTest {
             fail("Should not have received typing indicator from non-friend");
         } catch (Exception e) {
             // Expected timeout - typing indicator was correctly blocked
-            assertTrue(e.getMessage().contains("timeout") || e instanceof java.util.concurrent.TimeoutException);
+            assertTrue(e instanceof java.util.concurrent.TimeoutException ||
+                       (e.getMessage() != null && e.getMessage().contains("timeout")));
         }
         
         // Cleanup
@@ -302,9 +312,10 @@ public class WebSocketTypingEventTest {
     @Test
     void testMultipleTypingIndicatorsAreHandledIndependently() throws Exception {
         // Given: User3 who is also friend with user2
+        String u3 = UUID.randomUUID().toString();
         User user3 = new User();
-        user3.setId(UUID.randomUUID().toString());
-        user3.setEmail("user3@uniandes.edu.co");
+        user3.setId(u3);
+        user3.setEmail("user3." + u3 + "@uniandes.edu.co");
         user3.setPasswordHash(passwordEncoder.encode("password123"));
         user3.setFullName("User Three");
         user3.setRole(com.uniway.entity.UserRole.STUDENT);

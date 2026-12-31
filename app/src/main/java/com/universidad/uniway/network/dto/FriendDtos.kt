@@ -7,27 +7,26 @@ import com.universidad.uniway.data.model.FriendRequestStatus
 import com.universidad.uniway.data.model.FriendshipStatus
 import java.time.LocalDateTime
 
+internal fun parseIsoLocalDateTime(raw: String?): LocalDateTime? {
+    if (raw.isNullOrBlank()) return null
+    return runCatching {
+        LocalDateTime.parse(raw.trim().removeSuffix("Z"))
+    }.getOrNull()
+}
+
 // ============================================================================
 // REQUEST DTOs
 // ============================================================================
 
-/**
- * DTO para enviar una solicitud de amistad.
- * Requirements: 1.3
- */
 data class SendFriendRequestDto(
     @SerializedName("receiverId")
     val receiverId: String
 )
 
-/**
- * DTO para aceptar/rechazar una solicitud de amistad.
- * Requirements: 2.3, 2.4
- */
 data class RespondFriendRequestDto(
     @SerializedName("requestId")
     val requestId: String,
-    
+
     @SerializedName("accept")
     val accept: Boolean
 )
@@ -36,44 +35,37 @@ data class RespondFriendRequestDto(
 // RESPONSE DTOs
 // ============================================================================
 
-/**
- * DTO de respuesta para una solicitud de amistad.
- * Requirements: 2.2
- */
 data class FriendRequestResponseDto(
     @SerializedName("id")
     val id: String,
-    
+
     @SerializedName("senderId")
     val senderId: String,
-    
+
     @SerializedName("senderName")
     val senderName: String,
-    
+
     @SerializedName("senderEmail")
     val senderEmail: String,
-    
-    @SerializedName("senderProfileImageUrl")
+
+    @SerializedName(value = "senderProfileImageUrl", alternate = ["senderProfileUrl"])
     val senderProfileImageUrl: String?,
-    
+
     @SerializedName("senderProgram")
     val senderProgram: String?,
-    
+
     @SerializedName("receiverId")
     val receiverId: String,
-    
+
     @SerializedName("status")
     val status: String,
-    
+
     @SerializedName("createdAt")
-    val createdAt: String,
-    
+    val createdAt: String?,
+
     @SerializedName("updatedAt")
     val updatedAt: String?
 ) {
-    /**
-     * Convierte el DTO a modelo de dominio.
-     */
     fun toModel(): FriendRequest {
         return FriendRequest(
             id = id,
@@ -88,47 +80,40 @@ data class FriendRequestResponseDto(
                 "REJECTED" -> FriendRequestStatus.REJECTED
                 else -> FriendRequestStatus.PENDING
             },
-            createdAt = LocalDateTime.parse(createdAt),
-            updatedAt = updatedAt?.let { LocalDateTime.parse(it) }
+            createdAt = parseIsoLocalDateTime(createdAt) ?: LocalDateTime.now(),
+            updatedAt = parseIsoLocalDateTime(updatedAt)
         )
     }
 }
 
-/**
- * DTO de respuesta para un amigo.
- * Requirements: 3.1, 3.2
- */
 data class FriendResponseDto(
     @SerializedName("id")
     val id: String,
-    
+
     @SerializedName("fullName")
     val fullName: String,
-    
+
     @SerializedName("email")
     val email: String,
-    
+
     @SerializedName("profileImageUrl")
     val profileImageUrl: String?,
-    
+
     @SerializedName("program")
     val program: String?,
-    
+
     @SerializedName("friendsSince")
-    val friendsSince: String,
-    
+    val friendsSince: String?,
+
     @SerializedName("isOnline")
     val isOnline: Boolean = false,
-    
+
     @SerializedName("lastSeen")
     val lastSeen: String?,
-    
+
     @SerializedName("unreadCount")
     val unreadCount: Int = 0
 ) {
-    /**
-     * Convierte el DTO a modelo de dominio.
-     */
     fun toModel(): Friend {
         return Friend(
             id = id,
@@ -136,61 +121,48 @@ data class FriendResponseDto(
             email = email,
             profileImageUrl = profileImageUrl,
             program = program,
-            friendsSince = LocalDateTime.parse(friendsSince),
+            friendsSince = parseIsoLocalDateTime(friendsSince) ?: LocalDateTime.now(),
             isOnline = isOnline,
-            lastSeen = lastSeen?.let { LocalDateTime.parse(it) },
+            lastSeen = parseIsoLocalDateTime(lastSeen),
             unreadCount = unreadCount
         )
     }
 }
 
-/**
- * DTO de respuesta para el estado de amistad.
- * Requirements: 1.4, 1.5
- */
 data class FriendshipStatusResponseDto(
     @SerializedName("userId")
-    val userId: String,
-    
+    val userId: String?,
+
     @SerializedName("status")
     val status: String,
-    
+
     @SerializedName("requestId")
     val requestId: String?
 ) {
-    /**
-     * Convierte el DTO a enum de estado.
-     */
     fun toStatus(): FriendshipStatus {
         return when (status.uppercase()) {
-            "FRIENDS" -> FriendshipStatus.FRIENDS
+            "FRIEND", "FRIENDS" -> FriendshipStatus.FRIENDS
             "PENDING_SENT" -> FriendshipStatus.PENDING_SENT
             "PENDING_RECEIVED" -> FriendshipStatus.PENDING_RECEIVED
             "REJECTED" -> FriendshipStatus.REJECTED
-            "NONE" -> FriendshipStatus.NONE
+            "NONE", "EXPIRED" -> FriendshipStatus.NONE
             else -> FriendshipStatus.ERROR
         }
     }
 }
 
-/**
- * DTO de respuesta para lista de solicitudes.
- */
 data class FriendRequestListResponseDto(
     @SerializedName("requests")
-    val requests: List<FriendRequestResponseDto>,
-    
-    @SerializedName("totalCount")
-    val totalCount: Int
+    val requests: List<FriendRequestResponseDto> = emptyList(),
+
+    @SerializedName(value = "totalCount", alternate = ["count"])
+    val totalCount: Int = 0
 )
 
-/**
- * DTO de respuesta para lista de amigos.
- */
 data class FriendListResponseDto(
     @SerializedName("friends")
-    val friends: List<FriendResponseDto>,
-    
-    @SerializedName("totalCount")
-    val totalCount: Int
+    val friends: List<FriendResponseDto> = emptyList(),
+
+    @SerializedName(value = "totalCount", alternate = ["count"])
+    val totalCount: Int = 0
 )

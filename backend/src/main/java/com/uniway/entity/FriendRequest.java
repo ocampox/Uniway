@@ -79,6 +79,10 @@ public class FriendRequest {
     @Column(nullable = false)
     private RequestStatus status = RequestStatus.PENDING;
     
+    /** Indica si el receptor ocultó/ignoró la solicitud en la bandeja manteniendo estado PENDING (Req 2.5) */
+    @Column(name = "is_ignored", nullable = false)
+    private Boolean isIgnored = false;
+    
     // ==================== AUDITORÍA AUTOMÁTICA ====================
     
     /** Fecha y hora de creación de la solicitud (se establece automáticamente) */
@@ -90,6 +94,19 @@ public class FriendRequest {
     @LastModifiedDate
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+    
+    @PrePersist
+    protected void onCreate() {
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
+        }
+        if (this.updatedAt == null) {
+            this.updatedAt = this.createdAt;
+        }
+        if (this.isIgnored == null) {
+            this.isIgnored = false;
+        }
+    }
     
     // ==================== CONSTRUCTORES ====================
     
@@ -173,6 +190,14 @@ public class FriendRequest {
     
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+    
+    public Boolean getIsIgnored() {
+        return isIgnored;
+    }
+    
+    public void setIsIgnored(Boolean isIgnored) {
+        this.isIgnored = isIgnored;
     }
     
     // ==================== MÉTODOS DE UTILIDAD ====================
