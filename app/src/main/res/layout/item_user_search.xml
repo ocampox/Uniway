@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/cardUser"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="@dimen/spacing_sm"
+    android:layout_marginVertical="@dimen/spacing_xxs"
+    android:clickable="true"
+    android:focusable="true"
+    app:cardBackgroundColor="@color/surface"
+    app:cardCornerRadius="@dimen/radius_sm"
+    app:cardElevation="@dimen/elevation_xs"
+    app:strokeColor="@color/divider"
+    app:strokeWidth="1dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/spacing_sm">
+
+        <!-- Avatar -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardAvatar"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            app:cardCornerRadius="28dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/imageViewAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:contentDescription="Avatar del usuario"
+                android:src="@drawable/ic_profile"
+                tools:src="@drawable/ic_profile" />
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Indicador de estado en línea -->
+        <View
+            android:id="@+id/viewOnlineIndicator"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:background="@drawable/bg_online_indicator"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="@id/cardAvatar"
+            app:layout_constraintBottom_toBottomOf="@id/cardAvatar"
+            tools:visibility="visible" />
+
+        <!-- Nombre del usuario -->
+        <TextView
+            android:id="@+id/textViewName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_sm"
+            android:layout_marginEnd="@dimen/spacing_xs"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Nombre del Usuario"
+            android:textAppearance="@style/TextAppearance.UniWay.Subtitle1"
+            android:textColor="@color/on_surface"
+            app:layout_constraintEnd_toStartOf="@id/buttonAction"
+            app:layout_constraintStart_toEndOf="@id/cardAvatar"
+            app:layout_constraintTop_toTopOf="@id/cardAvatar"
+            tools:text="María González Pérez" />
+
+        <!-- Programa académico -->
+        <TextView
+            android:id="@+id/textViewProgram"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_sm"
+            android:layout_marginTop="2dp"
+            android:layout_marginEnd="@dimen/spacing_xs"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Ingeniería de Sistemas"
+            android:textAppearance="@style/TextAppearance.UniWay.Body2"
+            android:textColor="@color/text_secondary"
+            app:layout_constraintEnd_toStartOf="@id/buttonAction"
+            app:layout_constraintStart_toEndOf="@id/cardAvatar"
+            app:layout_constraintTop_toBottomOf="@id/textViewName"
+            tools:text="Ingeniería de Sistemas" />
+
+        <!-- Estado de amistad / relación -->
+        <TextView
+            android:id="@+id/textViewFriendshipStatus"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_sm"
+            android:layout_marginTop="2dp"
+            android:layout_marginEnd="@dimen/spacing_xs"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Sin conexión"
+            android:textAppearance="@style/TextAppearance.UniWay.Caption"
+            android:textColor="@color/text_tertiary"
+            app:layout_constraintEnd_toStartOf="@id/buttonAction"
+            app:layout_constraintStart_toEndOf="@id/cardAvatar"
+            app:layout_constraintTop_toBottomOf="@id/textViewProgram"
+            tools:text="Amigos" />
+
+        <!-- Botón de acción -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/buttonAction"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:text="Agregar"
+            android:textAppearance="@style/TextAppearance.UniWay.Button"
+            android:textSize="13sp"
+            android:minWidth="90dp"
+            app:strokeColor="@color/primary"
+            app:cornerRadius="@dimen/radius_sm"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            tools:text="Aceptar" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</com.google.android.material.card.MaterialCardView>
