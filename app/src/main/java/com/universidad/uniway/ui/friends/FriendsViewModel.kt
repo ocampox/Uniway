@@ -337,4 +337,81 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
             _isLoading.value = false
         }
     }
+
+    /**
+     * Acepta una solicitud de amistad por userId del remitente.
+     * Bug #8 - Corregido: Permite aceptar desde UserActionDialog
+     */
+    fun acceptFriendRequestByUserId(senderId: String) {
+        viewModelScope.launch {
+            _isLoading.value = true
+
+            // Primero obtener las solicitudes para encontrar el requestId
+            val requestsResult = friendRepository.getFriendRequests()
+            requestsResult.onSuccess { requests ->
+                val request = requests.find { it.senderId == senderId }
+                
+                if (request != null) {
+                    val result = friendRepository.acceptFriendRequest(request.id)
+                    result.onSuccess {
+                        Log.d(TAG, "Friend request accepted from $senderId")
+                        _successMessage.value = "Solicitud aceptada"
+                        // Actualizar estado de amistad
+                        _friendshipStatus.value = com.universidad.uniway.data.model.FriendshipStatus.FRIENDS
+                        // Recargar listas
+                        loadFriends()
+                        loadFriendRequests()
+                    }.onFailure { exception ->
+                        Log.e(TAG, "Error accepting friend request", exception)
+                        _error.value = "Error al aceptar solicitud: ${exception.message}"
+                    }
+                } else {
+                    _error.value = "No se encontró la solicitud de amistad"
+                }
+            }.onFailure { exception ->
+                Log.e(TAG, "Error getting friend requests", exception)
+                _error.value = "Error al obtener solicitudes: ${exception.message}"
+            }
+
+            _isLoading.value = false
+        }
+    }
+
+    /**
+     * Rechaza una solicitud de amistad por userId del remitente.
+     * Bug #8 - Corregido: Permite rechazar desde UserActionDialog
+     */
+    fun rejectFriendRequestByUserId(senderId: String) {
+        viewModelScope.launch {
+            _isLoading.value = true
+
+            // Primero obtener las solicitudes para encontrar el requestId
+            val requestsResult = friendRepository.getFriendRequests()
+            requestsResult.onSuccess { requests ->
+                val request = requests.find { it.senderId == senderId }
+                
+                if (request != null) {
+                    val result = friendRepository.rejectFriendRequest(request.id)
+                    result.onSuccess {
+                        Log.d(TAG, "Friend request rejected from $senderId")
+                        _successMessage.value = "Solicitud rechazada"
+                        // Actualizar estado de amistad
+                        _friendshipStatus.value = com.universidad.uniway.data.model.FriendshipStatus.REJECTED
+                        // Recargar solicitudes
+                        loadFriendRequests()
+                    }.onFailure { exception ->
+                        Log.e(TAG, "Error rejecting friend request", exception)
+                        _error.value = "Error al rechazar solicitud: ${exception.message}"
+                    }
+                } else {
+                    _error.value = "No se encontró la solicitud de amistad"
+                }
+            }.onFailure { exception ->
+                Log.e(TAG, "Error getting friend requests", exception)
+                _error.value = "Error al obtener solicitudes: ${exception.message}"
+            }
+
+            _isLoading.value = false
+        }
+    }
 }

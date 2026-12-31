@@ -5,7 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.badge.BadgeDrawable
 import com.google.android.material.snackbar.Snackbar
@@ -22,8 +22,13 @@ class FriendsFragment : Fragment() {
     private var _binding: FragmentFriendsBinding? = null
     private val binding get() = _binding!!
 
-    // Usar activityViewModels() para compartir con las pestañas
-    private val viewModel: FriendsViewModel by activityViewModels()
+    // Crear AndroidViewModel con factory que provee Application
+    private val viewModel: FriendsViewModel by lazy {
+        ViewModelProvider(
+            requireActivity(),
+            ViewModelProvider.AndroidViewModelFactory.getInstance(requireActivity().application)
+        )[FriendsViewModel::class.java]
+    }
 
     private lateinit var pagerAdapter: FriendsPagerAdapter
     private var requestsBadge: BadgeDrawable? = null

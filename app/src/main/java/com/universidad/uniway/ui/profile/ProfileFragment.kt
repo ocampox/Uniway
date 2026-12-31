@@ -173,6 +173,14 @@ class ProfileFragment : Fragment() {
         val userRepository = com.universidad.uniway.data.UserRepository(requireContext())
         userRepository.logout()
         
+        // Desconectar WebSocket y limpiar ChatRepository (Bug #4)
+        try {
+            com.universidad.uniway.network.websocket.WebSocketManager.clearInstance()
+            com.universidad.uniway.data.repository.ChatRepository.clearInstance()
+        } catch (e: Exception) {
+            android.util.Log.e("ProfileFragment", "Error cleaning up WebSocket/ChatRepository", e)
+        }
+        
         // Redirigir al login
         val intent = Intent(requireContext(), com.universidad.uniway.AuthActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK

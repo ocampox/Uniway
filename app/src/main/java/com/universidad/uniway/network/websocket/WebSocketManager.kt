@@ -31,7 +31,7 @@ class WebSocketManager(
 ) {
     companion object {
         private const val TAG = "WebSocketManager"
-        const val DEFAULT_WS_URL = "ws://10.0.2.2:8080/ws"
+        val DEFAULT_WS_URL = com.universidad.uniway.config.AppConfig.WEBSOCKET_URL
 
         private const val INITIAL_RETRY_DELAY_MS = 1000L
         private const val MAX_RETRY_DELAY_MS = 16000L
@@ -55,6 +55,17 @@ class WebSocketManager(
                 } ?: WebSocketManager(baseUrl = baseUrl, token = token, userId = userId).also {
                     instance = it
                 }
+            }
+        }
+        
+        fun clearInstance() {
+            synchronized(this) {
+                instance?.let { manager ->
+                    manager.disconnect()
+                    manager.compositeDisposable.clear()
+                }
+                instance = null
+                Log.d(TAG, "WebSocketManager instance cleared")
             }
         }
     }

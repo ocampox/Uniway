@@ -89,7 +89,7 @@ class ConversationViewModel(
         if (!webSocketManager.isConnected() && !webSocketManager.isConnecting()) {
             webSocketManager.connect()
         }
-        chatRepository = ChatRepository(
+        chatRepository = ChatRepository.getInstance(
             apiService = ApiClient.apiService,
             chatDao = database.chatDao(),
             webSocketManager = webSocketManager,
@@ -155,8 +155,9 @@ class ConversationViewModel(
             return
         }
         
-        if (content.length > 1000) {
-            _error.value = "El mensaje es demasiado largo (máximo 1000 caracteres)"
+        val maxLength = com.universidad.uniway.config.AppConfig.Chat.MAX_MESSAGE_LENGTH
+        if (content.length > maxLength) {
+            _error.value = "El mensaje es demasiado largo (máximo $maxLength caracteres)"
             return
         }
         

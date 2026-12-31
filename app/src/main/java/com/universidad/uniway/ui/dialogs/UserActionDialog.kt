@@ -5,7 +5,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
-import androidx.fragment.app.viewModels
+import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.universidad.uniway.R
@@ -18,8 +18,13 @@ class UserActionDialog : DialogFragment() {
     private var _binding: DialogUserActionBinding? = null
     private val binding get() = _binding!!
 
-    // Usar by viewModels() que crea automáticamente AndroidViewModel
-    private val viewModel: FriendsViewModel by viewModels()
+    // Crear AndroidViewModel manualmente con Application
+    private val viewModel: FriendsViewModel by lazy {
+        ViewModelProvider(
+            this,
+            ViewModelProvider.AndroidViewModelFactory.getInstance(requireActivity().application)
+        )[FriendsViewModel::class.java]
+    }
 
     private val userId: String by lazy { 
         arguments?.getString(ARG_USER_ID) ?: "" 
@@ -151,15 +156,21 @@ class UserActionDialog : DialogFragment() {
     }
 
     private fun acceptFriendRequest() {
-        // TODO: Obtener el requestId desde el ViewModel
-        // viewModel.acceptFriendRequest(requestId)
-        dismiss()
+        // Bug #8 - Corregido: Ahora acepta usando el userId
+        viewModel.acceptFriendRequestByUserId(userId)
+        // Esperar un momento y cerrar
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            dismiss()
+        }, 1000)
     }
 
     private fun rejectFriendRequest() {
-        // TODO: Obtener el requestId desde el ViewModel
-        // viewModel.rejectFriendRequest(requestId)
-        dismiss()
+        // Bug #8 - Corregido: Ahora rechaza usando el userId
+        viewModel.rejectFriendRequestByUserId(userId)
+        // Esperar un momento y cerrar
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            dismiss()
+        }, 1000)
     }
 
     private fun showRemoveFriendConfirmation() {

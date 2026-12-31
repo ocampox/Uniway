@@ -30,12 +30,12 @@ object ApiClient {
     /**
      * URL base del backend Spring Boot
      * 
-     * IMPORTANTE: Cambiar según tu configuración:
+     * IMPORTANTE: Cambiar en AppConfig según tu configuración:
      * - Para emulador Android: "http://10.0.2.2:8080/"
      * - Para dispositivo físico: "http://TU_IP_LOCAL:8080/"
      * - Para producción: "https://tu-servidor.com/api/"
      */
-    private const val BASE_URL = "http://10.0.2.2:8080/"  // IP especial para emulador Android (mapea a localhost del host)
+    private val BASE_URL = com.universidad.uniway.config.AppConfig.BASE_URL
     
     // ==================== CONFIGURACIÓN DE LOGGING ====================
     

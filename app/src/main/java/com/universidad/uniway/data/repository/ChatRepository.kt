@@ -34,8 +34,9 @@ import java.util.UUID
 /**
  * Repositorio para gestionar mensajes de chat y conversaciones.
  * Integra API REST, WebSocket en tiempo real y caché local Room sin bucles de emisión.
+ * Implementado como Singleton para evitar múltiples instancias.
  */
-class ChatRepository(
+class ChatRepository private constructor(
     private val apiService: ApiService,
     private val chatDao: ChatDao,
     private val webSocketManager: WebSocketManager,
@@ -44,9 +45,37 @@ class ChatRepository(
 ) {
     companion object {
         private const val TAG = "ChatRepository"
-        private const val DEFAULT_PAGE_SIZE = 50
-        private const val MAX_CACHED_MESSAGES_PER_CONVERSATION = 200
-        private const val CACHE_EXPIRY_DAYS = 30L
+        private val DEFAULT_PAGE_SIZE = com.universidad.uniway.config.AppConfig.Chat.DEFAULT_PAGE_SIZE
+        private val MAX_CACHED_MESSAGES_PER_CONVERSATION = com.universidad.uniway.config.AppConfig.Cache.MAX_CACHED_MESSAGES_PER_CONVERSATION
+        private val CACHE_EXPIRY_DAYS = com.universidad.uniway.config.AppConfig.Cache.CACHE_EXPIRY_DAYS
+        
+        @Volatile
+        private var INSTANCE: ChatRepository? = null
+        
+        fun getInstance(
+            apiService: ApiService,
+            chatDao: ChatDao,
+            webSocketManager: WebSocketManager,
+            token: String,
+            currentUserId: String
+        ): ChatRepository {
+            return INSTANCE ?: synchronized(this) {
+                INSTANCE ?: ChatRepository(
+                    apiService,
+                    chatDao,
+                    webSocketManager,
+                    token,
+                    currentUserId
+                ).also { INSTANCE = it }
+            }
+        }
+        
+        fun clearInstance() {
+            synchronized(this) {
+                INSTANCE?.cleanup()
+                INSTANCE = null
+            }
+        }
     }
 
     private val repositoryScope = CoroutineScope(Dispatchers.IO + SupervisorJob())

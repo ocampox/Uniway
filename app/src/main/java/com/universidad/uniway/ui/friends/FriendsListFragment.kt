@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.snackbar.Snackbar
 import com.universidad.uniway.R
@@ -23,7 +23,12 @@ class FriendsListFragment : Fragment() {
     private val binding get() = _binding!!
 
     // Shared ViewModel con el parent fragment usando requireParentFragment()
-    private val viewModel: FriendsViewModel by activityViewModels()
+    private val viewModel: FriendsViewModel by lazy {
+        ViewModelProvider(
+            requireActivity(),
+            ViewModelProvider.AndroidViewModelFactory.getInstance(requireActivity().application)
+        )[FriendsViewModel::class.java]
+    }
 
     private lateinit var friendAdapter: FriendAdapter
 

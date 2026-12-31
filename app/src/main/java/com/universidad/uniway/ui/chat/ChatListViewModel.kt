@@ -53,7 +53,7 @@ class ChatListViewModel(application: Application) : AndroidViewModel(application
 
         val database = AppDatabase.getInstance(application)
         webSocketManager = WebSocketManager.getInstance(token = token, userId = userId)
-        chatRepository = ChatRepository(
+        chatRepository = ChatRepository.getInstance(
             apiService = ApiClient.apiService,
             chatDao = database.chatDao(),
             webSocketManager = webSocketManager,

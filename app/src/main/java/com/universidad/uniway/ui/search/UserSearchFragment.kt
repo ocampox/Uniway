@@ -190,16 +190,30 @@ class UserSearchFragment : Fragment() {
     /**
      * Maneja el click en el botón de acción según el estado de amistad.
      * Requirements: 1.3, 2.3
+     * Bug #7 - Corregido: Ahora usa AddFriendDialog como alternativa visual
      */
     private fun handleActionClick(user: com.universidad.uniway.data.repository.UserSearchResult) {
         when (user.friendshipStatus) {
-            FriendshipStatus.NONE -> {
-                // Enviar solicitud de amistad (Requirement 1.3)
-                viewModel.sendFriendRequest(user)
-            }
-            FriendshipStatus.PENDING_RECEIVED -> {
-                // Aceptar solicitud de amistad (Requirement 2.3)
-                viewModel.acceptFriendRequest(user)
+            FriendshipStatus.NONE, FriendshipStatus.PENDING_RECEIVED -> {
+                // Mostrar AddFriendDialog para una experiencia más visual
+                val dialog = com.universidad.uniway.ui.dialogs.AddFriendDialog.newInstance(
+                    userId = user.id,
+                    userName = user.fullName,
+                    userProgram = user.program,
+                    userProfileUrl = null,
+                    friendshipStatus = user.friendshipStatus
+                ) { success ->
+                    if (success) {
+                        // Recargar resultados de búsqueda después de enviar/aceptar solicitud
+                        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                            val query = binding.editTextSearch.text?.toString() ?: ""
+                            if (query.length >= 3) {
+                                viewModel.searchUsers(query)
+                            }
+                        }, 500)
+                    }
+                }
+                dialog.show(childFragmentManager, "AddFriendDialog")
             }
             FriendshipStatus.FRIENDS -> {
                 // Navegar a la conversación
@@ -216,7 +230,12 @@ class UserSearchFragment : Fragment() {
                 }
             }
             else -> {
-                // No hacer nada para otros estados
+                // Para PENDING_SENT y otros estados, mostrar un mensaje
+                Snackbar.make(
+                    binding.root, 
+                    "Solicitud ya enviada a ${user.fullName}", 
+                    Snackbar.LENGTH_SHORT
+                ).show()
             }
         }
     }
