@@ -60,9 +60,11 @@ App Android (Kotlin / MVVM / Room)  ◄──── HTTP REST + JWT ────
 - **Android Studio** (con Android SDK 36)
 
 ### 1. Configurar Base de Datos
-1. Crear la base de datos `uniway_db` en MySQL (`utf8mb4_general_ci`).
-2. Importar el esquema base [`database/uniway_db.sql`](database/uniway_db.sql).
-3. *(Opcional si no usas `ddl-auto: update`)* Ejecutar [`database/migrations/000_unified_chat_and_friends_schema.sql`](database/migrations/000_unified_chat_and_friends_schema.sql).
+Importa el script unificado [`database/uniway_db.sql`](database/uniway_db.sql) en MySQL / phpMyAdmin (crea automáticamente la base `uniway_db` con todas las tablas, vistas, triggers y procedimientos de foro, profesores, amigos y chat):
+
+```bash
+mysql -u root -p < database/uniway_db.sql
+```
 
 ### 2. Iniciar el Backend
 Configura tus variables de entorno si difieren de los valores locales por defecto (`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `JWT_SECRET`, `MAIL_USERNAME`, `MAIL_PASSWORD`) en [`backend/src/main/resources/application.yml`](backend/src/main/resources/application.yml) y ejecuta:
@@ -112,7 +114,7 @@ Los artefactos adicionales de validación y calidad se encuentran en:
 UniWay/
 ├── app/                     # Cliente nativo Android (Kotlin, MVVM, Room, Retrofit, STOMP)
 ├── backend/                 # Servidor Spring Boot 3.2 (REST API, WebSocket STOMP, JWT, JPA)
-├── database/                # Esquema base MySQL y migraciones de amigos/chat
+├── database/                # Script SQL unificado (uniway_db.sql) con todo el esquema MySQL
 ├── docs/                    # Documentación integral y guía de producción
 ├── Latex/                   # Documentación académica y plan de pruebas
 ├── Tests de seguridad/      # Pruebas e informe de seguridad RBT

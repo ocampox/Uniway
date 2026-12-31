@@ -222,7 +222,7 @@ erDiagram
 6. **`friendships`:** Pares ordenados lexicográficamente (`user_id_1 < user_id_2`) con clave única `UNIQUE (user_id_1, user_id_2)` que impide duplicados simétricos y auto-amistad (`CHECK (user_id_1 != user_id_2)`).
 7. **`chat_messages`:** Mensajes con soporte de lectura (`is_read`, `read_at`), entrega (`delivered_at`) y borrado unilateral independiente (`deleted_by_sender`, `deleted_by_receiver`).
 8. **`user_online_status`:** Seguimiento de conexión activa, último *heartbeat* y preferencia de visibilidad.
-9. **Vistas y Procedimientos:** Vistas optimizadas (`post_with_author`, `teacher_recommendations_with_reactions`) y scripts incrementales en `database/migrations/`.
+9. **Vistas, Triggers y Rutinas:** 5 vistas optimizadas (`post_with_author`, `teacher_recommendations_with_reactions`, `friendships_with_details`, `pending_friend_requests_with_details`, `conversation_summaries`), 6 triggers, 2 funciones y 19 procedimientos almacenados unificados en `database/uniway_db.sql`.
 
 ### 3.2 Caché Local en Android (Room `AppDatabase`)
 - **Base de datos:** `uniway_database` (versión 1).
@@ -365,7 +365,10 @@ erDiagram
      CHARACTER SET utf8mb4
      COLLATE utf8mb4_general_ci;
    ```
-   Importar el esquema base `database/uniway_db.sql` y, si se parte de una base previa sin tablas de mensajería, ejecutar `database/migrations/000_unified_chat_and_friends_schema.sql` (Hibernate también tiene `ddl-auto: update` habilitado en desarrollo).
+   Importar el script unificado `database/uniway_db.sql`, que crea la base de datos completa (incluyendo foro, recomendaciones, amistades, solicitudes, chat y presencia):
+   ```bash
+   mysql -u root -p < database/uniway_db.sql
+   ```
 
 2. **Variables de Entorno y Arranque del Backend:**
    `backend/src/main/resources/application.yml` soporta configuración mediante variables de entorno:
@@ -479,7 +482,7 @@ flowchart LR
    - Restringir `CorsConfig.java` y `setAllowedOriginPatterns` en `WebSocketConfig.java` a los orígenes oficiales en lugar de `*`.
 2. **Gestión Segura de Secretos y Base de Datos:**
    - Retirar de `application.yml` cualquier valor por defecto sensible (`MAIL_PASSWORD`, `JWT_SECRET`, `spring.security.user.password`) e inyectarlos exclusivamente desde un gestor de secretos (AWS Secrets Manager / Secret Manager / variables de entorno del orquestador), usando un `JWT_SECRET` aleatorio de al menos 256 bits.
-   - Cambiar `spring.jpa.hibernate.ddl-auto` de `update` a `validate`, gestionando cambios de esquema con **Flyway** o **Liquibase** usando los scripts de `database/migrations/`, y desactivar `show-sql: true`.
+   - Cambiar `spring.jpa.hibernate.ddl-auto` de `update` a `validate`, gestionando cambios futuros de esquema con **Flyway** o **Liquibase** a partir de la línea base de `database/uniway_db.sql`, y desactivar `show-sql: true`.
    - Configurar el pool `HikariCP` (`maximum-pool-size`, `minimum-idle`, `connection-timeout`) acorde a las conexiones máximas de la instancia MySQL.
 3. **Escalabilidad de Rate Limiting y Broker WebSocket:**
    - Si se despliega más de una réplica del backend, sustituir `enableSimpleBroker("/topic", "/queue")` por `enableStompBrokerRelay` conectado a RabbitMQ, y mover el limitador de tasa en memoria de `ChatService` a **Redis** (p. ej. Bucket4j + Redis).
@@ -519,9 +522,8 @@ UniWay/
 │   │   └── service/                    # Lógica de negocio, correo OTP, amistad, chat y presencia
 │   ├── src/main/resources/             # Configuración application.yml
 │   └── src/test/                       # Pruebas unitarias, JPA y WebSocket STOMP
-├── database/                           # Esquema base MySQL y migraciones incrementales
-│   ├── uniway_db.sql                   # Esquema inicial del foro, usuarios y recomendaciones
-│   └── migrations/                     # Tablas de amistades, mensajes de chat y estado en línea
+├── database/                           # Script SQL unificado de la base de datos MySQL
+│   └── uniway_db.sql                   # Esquema completo (tablas, vistas, triggers y rutinas)
 ├── docs/
 │   └── DOCUMENTACION_PROYECTO.md       # Documentación integral del proyecto (este documento)
 ├── Latex/                              # Informe académico y plan formal de pruebas (PDF / TeX)
