@@ -154,7 +154,6 @@ class ChatListViewModel(application: Application) : AndroidViewModel(application
     override fun onCleared() {
         super.onCleared()
         webSocketManager.removeConnectionListener(connectionListener)
-        chatRepository.cleanup()
     }
 }
 

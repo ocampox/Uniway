@@ -36,7 +36,7 @@ import java.util.UUID
  * Integra API REST, WebSocket en tiempo real y caché local Room sin bucles de emisión.
  * Implementado como Singleton para evitar múltiples instancias.
  */
-class ChatRepository private constructor(
+class ChatRepository internal constructor(
     private val apiService: ApiService,
     private val chatDao: ChatDao,
     private val webSocketManager: WebSocketManager,
@@ -59,14 +59,24 @@ class ChatRepository private constructor(
             token: String,
             currentUserId: String
         ): ChatRepository {
-            return INSTANCE ?: synchronized(this) {
-                INSTANCE ?: ChatRepository(
-                    apiService,
-                    chatDao,
-                    webSocketManager,
-                    token,
-                    currentUserId
-                ).also { INSTANCE = it }
+            val existing = INSTANCE
+            if (existing != null && existing.currentUserId == currentUserId && existing.token == token) {
+                return existing
+            }
+            return synchronized(this) {
+                val current = INSTANCE
+                if (current != null && current.currentUserId == currentUserId && current.token == token) {
+                    current
+                } else {
+                    current?.cleanup()
+                    ChatRepository(
+                        apiService,
+                        chatDao,
+                        webSocketManager,
+                        token,
+                        currentUserId
+                    ).also { INSTANCE = it }
+                }
             }
         }
         

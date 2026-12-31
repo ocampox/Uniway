@@ -320,6 +320,5 @@ class ConversationViewModel(
         typingTimeoutJob?.cancel()
         webSocketManager.removeMessageListener(messageListener)
         webSocketManager.removeTypingListener(typingListener)
-        chatRepository.cleanup()
     }
 }

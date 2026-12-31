@@ -1,16 +1,38 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!-- Base application theme (aligned with values/themes.xml for MaterialComponents consistency). -->
     <style name="Theme.UniWay" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
-        <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/purple_200</item>
-        <item name="colorPrimaryVariant">@color/purple_700</item>
-        <item name="colorOnPrimary">@color/black</item>
-        <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/teal_200</item>
-        <item name="colorSecondaryVariant">@color/teal_200</item>
-        <item name="colorOnSecondary">@color/black</item>
-        <!-- Status bar color. -->
-        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
-        <!-- Customize your theme here. -->
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryVariant">@color/primary_dark</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+
+        <item name="colorSecondary">@color/secondary</item>
+        <item name="colorSecondaryVariant">@color/secondary_dark</item>
+        <item name="colorOnSecondary">@color/on_secondary</item>
+
+        <item name="colorError">@color/error</item>
+        <item name="colorOnError">@color/on_error</item>
+
+        <item name="android:colorBackground">@color/background</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="colorOnBackground">@color/on_background</item>
+
+        <item name="android:statusBarColor">@color/primary_dark</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+
+        <item name="materialButtonStyle">@style/Widget.UniWay.Button</item>
+        <item name="textInputStyle">@style/Widget.UniWay.TextInputLayout</item>
+        <item name="materialCardViewStyle">@style/Widget.UniWay.Card</item>
+        <item name="floatingActionButtonStyle">@style/Widget.UniWay.FloatingActionButton</item>
+        <item name="chipStyle">@style/Widget.UniWay.Chip</item>
+
+        <item name="textAppearanceHeadline6">@style/TextAppearance.UniWay.Headline</item>
+        <item name="textAppearanceBody1">@style/TextAppearance.UniWay.Body1</item>
+        <item name="textAppearanceBody2">@style/TextAppearance.UniWay.Body2</item>
+        <item name="textAppearanceCaption">@style/TextAppearance.UniWay.Caption</item>
+
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.UniWay.SmallComponent</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.UniWay.MediumComponent</item>
+        <item name="colorControlHighlight">@color/ripple_color</item>
     </style>
 </resources>

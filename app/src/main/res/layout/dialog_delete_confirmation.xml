@@ -51,7 +51,7 @@
             android:layout_height="wrap_content"
             android:text="Cancelar"
             android:layout_marginEnd="8dp"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             app:cornerRadius="8dp" />
 
         <com.google.android.material.button.MaterialButton

@@ -56,8 +56,8 @@ class FriendsListFragment : Fragment() {
     private fun setupRecyclerView() {
         friendAdapter = FriendAdapter(
             onFriendClick = { friend ->
-                // Click simple abre opciones (igual que el botón)
-                showFriendOptions(friend)
+                // Click simple abre la conversación directa con el amigo
+                navigateToConversation(friend.id, friend.fullName)
             },
             onSendMessageClick = { friend ->
                 // Navegar a conversación con el amigo (Requirement 3.3, 5.1)

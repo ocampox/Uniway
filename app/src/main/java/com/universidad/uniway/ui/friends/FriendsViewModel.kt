@@ -309,6 +309,7 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
             result.onSuccess {
                 Log.d(TAG, "Friend request sent to $userId")
                 _successMessage.value = "Solicitud enviada"
+                _friendshipStatus.value = com.universidad.uniway.data.model.FriendshipStatus.PENDING_SENT
             }.onFailure { exception ->
                 Log.e(TAG, "Error sending friend request", exception)
                 _error.value = "Error al enviar solicitud: ${exception.message}"
@@ -329,6 +330,8 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
             result.onSuccess {
                 Log.d(TAG, "Friend removed: $friendId")
                 _successMessage.value = "Amigo eliminado"
+                _friendshipStatus.value = com.universidad.uniway.data.model.FriendshipStatus.NONE
+                loadFriends()
             }.onFailure { exception ->
                 Log.e(TAG, "Error removing friend", exception)
                 _error.value = "Error al eliminar amigo: ${exception.message}"

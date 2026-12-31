@@ -44,12 +44,15 @@ class UserActionDialog : DialogFragment() {
             .create()
     }
 
+    private var observersInitialized = false
+
     override fun onStart() {
         super.onStart()
-        // Ahora sí podemos observar con this como LifecycleOwner
-        setupObservers()
-        // Cargar estado de amistad
-        viewModel.checkFriendshipStatus(userId)
+        if (!observersInitialized) {
+            observersInitialized = true
+            setupObservers()
+            viewModel.checkFriendshipStatus(userId)
+        }
     }
 
     private fun setupUI() {
@@ -65,8 +68,7 @@ class UserActionDialog : DialogFragment() {
         }
 
         binding.buttonCancelRequest.setOnClickListener {
-            // TODO: Implementar cancelar solicitud
-            dismiss()
+            safeDismiss()
         }
 
         binding.buttonAcceptRequest.setOnClickListener {
@@ -85,24 +87,27 @@ class UserActionDialog : DialogFragment() {
     private fun setupObservers() {
         // Usar this como LifecycleOwner (el DialogFragment)
         viewModel.friendshipStatus.observe(this) { status ->
-            updateUIForStatus(status)
+            if (_binding != null) {
+                updateUIForStatus(status)
+            }
         }
 
         viewModel.isLoading.observe(this) { isLoading ->
-            binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
+            _binding?.progressBar?.visibility = if (isLoading) View.VISIBLE else View.GONE
         }
 
         viewModel.error.observe(this) { error ->
-            if (error != null && error.isNotEmpty()) {
-                binding.textViewError.text = error
-                binding.textViewError.visibility = View.VISIBLE
+            val b = _binding ?: return@observe
+            if (!error.isNullOrEmpty()) {
+                b.textViewError.text = error
+                b.textViewError.visibility = View.VISIBLE
             } else {
-                binding.textViewError.visibility = View.GONE
+                b.textViewError.visibility = View.GONE
             }
         }
 
         viewModel.successMessage.observe(this) { message ->
-            if (message != null && message.isNotEmpty()) {
+            if (!message.isNullOrEmpty() && isAdded) {
                 android.widget.Toast.makeText(requireContext(), message, android.widget.Toast.LENGTH_SHORT).show()
                 viewModel.clearSuccessMessage()
             }
@@ -149,28 +154,20 @@ class UserActionDialog : DialogFragment() {
 
     private fun sendFriendRequest() {
         viewModel.sendFriendRequest(userId)
-        // Esperar un momento para que se actualice el estado
-        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-            viewModel.checkFriendshipStatus(userId)
-        }, 500)
     }
 
     private fun acceptFriendRequest() {
-        // Bug #8 - Corregido: Ahora acepta usando el userId
         viewModel.acceptFriendRequestByUserId(userId)
-        // Esperar un momento y cerrar
-        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-            dismiss()
-        }, 1000)
     }
 
     private fun rejectFriendRequest() {
-        // Bug #8 - Corregido: Ahora rechaza usando el userId
         viewModel.rejectFriendRequestByUserId(userId)
-        // Esperar un momento y cerrar
-        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-            dismiss()
-        }, 1000)
+    }
+
+    private fun safeDismiss() {
+        if (isAdded) {
+            dismissAllowingStateLoss()
+        }
     }
 
     private fun showRemoveFriendConfirmation() {
@@ -186,7 +183,7 @@ class UserActionDialog : DialogFragment() {
 
     private fun removeFriend() {
         viewModel.removeFriend(userId)
-        dismiss()
+        safeDismiss()
     }
 
     private fun navigateToConversation() {
@@ -198,15 +195,18 @@ class UserActionDialog : DialogFragment() {
                     "friendName" to userName
                 )
             )
-            dismiss()
+            safeDismiss()
         } catch (e: Exception) {
-            binding.textViewError.text = "Error al abrir conversación"
-            binding.textViewError.visibility = View.VISIBLE
+            _binding?.let {
+                it.textViewError.text = "Error al abrir conversación"
+                it.textViewError.visibility = View.VISIBLE
+            }
         }
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
+        observersInitialized = false
         _binding = null
     }
 

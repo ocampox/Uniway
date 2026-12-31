@@ -74,37 +74,21 @@ class UniWayApplication : Application() {
                     return@setErrorHandler
                 }
                 
-                // Errores de programación - deben ser corregidos
+                // Errores de programación - registrar sin cerrar la app
                 is NullPointerException, is IllegalArgumentException -> {
                     Log.e(TAG, "RxJava: Programming error", error)
-                    // En desarrollo, lanzar la excepción para debug
-                    // En producción, solo logear
-                    if (DEBUG_MODE) {
-                        Thread.currentThread().uncaughtExceptionHandler
-                            ?.uncaughtException(Thread.currentThread(), error)
-                    }
                     return@setErrorHandler
                 }
                 
-                // Errores de estado - pueden indicar bugs
+                // Errores de estado (ej. Stomp desconectado al enviar) - registrar sin cerrar la app
                 is IllegalStateException -> {
-                    Log.e(TAG, "RxJava: Illegal state", error)
-                    if (DEBUG_MODE) {
-                        Thread.currentThread().uncaughtExceptionHandler
-                            ?.uncaughtException(Thread.currentThread(), error)
-                    }
+                    Log.w(TAG, "RxJava: Illegal state - ${error.message}", error)
                     return@setErrorHandler
                 }
                 
-                // Otros errores desconocidos
+                // Otros errores no entregables
                 else -> {
                     Log.e(TAG, "RxJava: Unhandled error", error)
-                    // En desarrollo, lanzar para debug
-                    // En producción, solo logear para evitar crashes
-                    if (DEBUG_MODE) {
-                        Thread.currentThread().uncaughtExceptionHandler
-                            ?.uncaughtException(Thread.currentThread(), error)
-                    }
                 }
             }
         }

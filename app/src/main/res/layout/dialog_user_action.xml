@@ -36,7 +36,7 @@
                 android:text="Nombre Usuario"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="?attr/colorOnSurface" />
+                android:textColor="@color/on_surface" />
 
             <TextView
                 android:id="@+id/textViewFriendshipStatus"
@@ -44,7 +44,7 @@
                 android:layout_height="wrap_content"
                 android:text="No son amigos"
                 android:textSize="12sp"
-                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textColor="@color/on_surface_variant"
                 android:layout_marginTop="4dp" />
 
         </LinearLayout>
@@ -54,7 +54,7 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="?attr/colorOutlineVariant"
+        android:background="@color/divider"
         android:layout_marginBottom="16dp" />
 
     <!-- Action Buttons -->
@@ -65,7 +65,7 @@
         android:text="Enviar mensaje"
         app:icon="@drawable/ic_send_message"
         app:iconGravity="start"
-        style="@style/Widget.Material3.Button.OutlinedButton"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
         android:layout_marginBottom="8dp"
         android:visibility="gone" />
 
@@ -76,7 +76,7 @@
         android:text="Enviar solicitud de amistad"
         app:icon="@drawable/ic_person_add"
         app:iconGravity="start"
-        style="@style/Widget.Material3.Button.OutlinedButton"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
         android:layout_marginBottom="8dp"
         android:visibility="gone" />
 
@@ -87,7 +87,7 @@
         android:text="Cancelar solicitud"
         app:icon="@drawable/ic_close"
         app:iconGravity="start"
-        style="@style/Widget.Material3.Button.OutlinedButton"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
         android:layout_marginBottom="8dp"
         android:visibility="gone" />
 
@@ -98,7 +98,7 @@
         android:text="Aceptar solicitud"
         app:icon="@drawable/ic_check"
         app:iconGravity="start"
-        style="@style/Widget.Material3.Button"
+        style="@style/Widget.MaterialComponents.Button"
         android:layout_marginBottom="8dp"
         android:visibility="gone" />
 
@@ -109,7 +109,7 @@
         android:text="Rechazar solicitud"
         app:icon="@drawable/ic_close"
         app:iconGravity="start"
-        style="@style/Widget.Material3.Button.OutlinedButton"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
         android:layout_marginBottom="8dp"
         android:visibility="gone" />
 
@@ -120,9 +120,9 @@
         android:text="Eliminar amigo"
         app:icon="@drawable/ic_delete"
         app:iconGravity="start"
-        style="@style/Widget.Material3.Button.TextButton"
-        android:textColor="?attr/colorError"
-        app:iconTint="?attr/colorError"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:textColor="@color/error"
+        app:iconTint="@color/error"
         android:visibility="gone" />
 
     <ProgressBar
@@ -136,7 +136,7 @@
         android:id="@+id/textViewError"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="?attr/colorError"
+        android:textColor="@color/error"
         android:textSize="14sp"
         android:gravity="center"
         android:padding="8dp"

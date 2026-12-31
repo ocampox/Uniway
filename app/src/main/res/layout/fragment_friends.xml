@@ -37,21 +37,7 @@
             app:tabIndicatorHeight="3dp"
             app:tabSelectedTextColor="@color/primary"
             app:tabTextColor="@color/text_secondary"
-            app:tabTextAppearance="@style/TextAppearance.UniWay.Button">
-
-            <com.google.android.material.tabs.TabItem
-                android:id="@+id/tabFriends"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Mis Amigos" />
-
-            <com.google.android.material.tabs.TabItem
-                android:id="@+id/tabRequests"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Solicitudes" />
-
-        </com.google.android.material.tabs.TabLayout>
+            app:tabTextAppearance="@style/TextAppearance.UniWay.Button" />
 
     </com.google.android.material.appbar.AppBarLayout>
 

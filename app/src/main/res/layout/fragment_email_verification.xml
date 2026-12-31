@@ -105,7 +105,7 @@
             android:textColor="@color/primary"
             android:fontFamily="@font/ubuntu_font_family"
             app:cornerRadius="8dp"
-            style="@style/Widget.Material3.Button.TextButton" />
+            style="@style/Widget.MaterialComponents.Button.TextButton" />
 
         <!-- Información de expiración -->
         <TextView

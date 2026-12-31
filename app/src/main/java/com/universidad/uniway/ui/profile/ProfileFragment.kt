@@ -19,6 +19,7 @@ import com.universidad.uniway.data.User
 import com.universidad.uniway.data.UserRole
 import com.universidad.uniway.databinding.FragmentProfileBinding
 import com.universidad.uniway.ui.ViewModelFactory
+import kotlinx.coroutines.launch
 
 class ProfileFragment : Fragment() {
 
@@ -173,10 +174,16 @@ class ProfileFragment : Fragment() {
         val userRepository = com.universidad.uniway.data.UserRepository(requireContext())
         userRepository.logout()
         
-        // Desconectar WebSocket y limpiar ChatRepository (Bug #4)
+        // Desconectar WebSocket, limpiar ChatRepository y borrar caché Room del usuario (Bug #4)
         try {
             com.universidad.uniway.network.websocket.WebSocketManager.clearInstance()
             com.universidad.uniway.data.repository.ChatRepository.clearInstance()
+            val appContext = requireContext().applicationContext
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                runCatching {
+                    com.universidad.uniway.data.local.AppDatabase.getInstance(appContext).clearAllTables()
+                }
+            }
         } catch (e: Exception) {
             android.util.Log.e("ProfileFragment", "Error cleaning up WebSocket/ChatRepository", e)
         }
