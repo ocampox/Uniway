@@ -174,6 +174,97 @@ interface ApiService {
 
     @GET("teacher-recommendations/stats/{userId}")
     suspend fun getRecommendationStats(@Path("userId") userId: String): Response<RecommendationStatsResponse>
+
+    // ==================== FRIENDS ====================
+    @POST("friends/request")
+    suspend fun sendFriendRequest(
+        @Header("Authorization") token: String,
+        @Body request: com.universidad.uniway.network.dto.SendFriendRequestDto
+    ): Response<com.universidad.uniway.network.dto.FriendRequestResponseDto>
+
+    @GET("friends/requests")
+    suspend fun getFriendRequests(
+        @Header("Authorization") token: String
+    ): Response<com.universidad.uniway.network.dto.FriendRequestListResponseDto>
+
+    @POST("friends/accept/{requestId}")
+    suspend fun acceptFriendRequest(
+        @Header("Authorization") token: String,
+        @Path("requestId") requestId: String
+    ): Response<com.universidad.uniway.network.dto.FriendResponseDto>
+
+    @POST("friends/reject/{requestId}")
+    suspend fun rejectFriendRequest(
+        @Header("Authorization") token: String,
+        @Path("requestId") requestId: String
+    ): Response<Map<String, String>>
+
+    @GET("friends")
+    suspend fun getFriends(
+        @Header("Authorization") token: String
+    ): Response<com.universidad.uniway.network.dto.FriendListResponseDto>
+
+    @DELETE("friends/{friendId}")
+    suspend fun removeFriend(
+        @Header("Authorization") token: String,
+        @Path("friendId") friendId: String
+    ): Response<Map<String, String>>
+
+    @GET("friends/status/{userId}")
+    suspend fun getFriendshipStatus(
+        @Header("Authorization") token: String,
+        @Path("userId") userId: String
+    ): Response<com.universidad.uniway.network.dto.FriendshipStatusResponseDto>
+
+    // ==================== CHAT ====================
+    @POST("chats/send")
+    suspend fun sendChatMessage(
+        @Header("Authorization") token: String,
+        @Body message: com.universidad.uniway.network.dto.SendMessageDto
+    ): Response<com.universidad.uniway.network.dto.ChatMessageResponseDto>
+
+    @GET("chats/conversations")
+    suspend fun getConversations(
+        @Header("Authorization") token: String
+    ): Response<com.universidad.uniway.network.dto.ConversationListResponseDto>
+
+    @GET("chats/{friendId}/messages")
+    suspend fun getChatMessages(
+        @Header("Authorization") token: String,
+        @Path("friendId") friendId: String,
+        @Query("page") page: Int = 0,
+        @Query("size") size: Int = 50
+    ): Response<com.universidad.uniway.network.dto.MessageListResponseDto>
+
+    @PUT("chats/mark-read/{friendId}")
+    suspend fun markMessagesAsRead(
+        @Header("Authorization") token: String,
+        @Path("friendId") friendId: String
+    ): Response<Map<String, String>>
+
+    @DELETE("chats/conversations/{friendId}")
+    suspend fun deleteConversation(
+        @Header("Authorization") token: String,
+        @Path("friendId") friendId: String
+    ): Response<Map<String, String>>
+
+    @GET("chats/unread-count")
+    suspend fun getUnreadCount(
+        @Header("Authorization") token: String
+    ): Response<com.universidad.uniway.network.dto.UnreadCountResponseDto>
+
+    // ==================== USER SEARCH ====================
+    @GET("users/search")
+    suspend fun searchUsers(
+        @Header("Authorization") token: String,
+        @Query("query") query: String
+    ): Response<com.universidad.uniway.network.dto.UserSearchListResponseDto>
+
+    @GET("users/{userId}/profile")
+    suspend fun getUserProfileWithFriendshipStatus(
+        @Header("Authorization") token: String,
+        @Path("userId") userId: String
+    ): Response<com.universidad.uniway.network.dto.UserProfileResponseDto>
 }
 
 // ==================== REQUEST MODELS ====================
