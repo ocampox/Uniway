@@ -1,487 +1,129 @@
-# UniWay - Plataforma Estudiantil Completa
+# UniWay — Plataforma Móvil Estudiantil
 
-Aplicación móvil Android con backend Spring Boot para la Universidad Pascual Bravo. Plataforma integral que incluye foro estudiantil, sistema de recomendaciones de profesores, autenticación segura y gestión de contenido académico.
+Aplicación nativa **Android (Kotlin)** con backend **Spring Boot 3.2** y **MySQL 8.0** para la comunidad de la **Institución Universitaria Pascual Bravo**. Integra foro estudiantil, recomendaciones calificadas de profesores, red de amigos con búsqueda académica y mensajería privada 1 a 1 en tiempo real vía **WebSocket (STOMP)** con caché local **Room**.
 
-## 🏗️ Arquitectura
+> 📖 **Documentación técnica completa:** Consulta [docs/DOCUMENTACION_PROYECTO.md](docs/DOCUMENTACION_PROYECTO.md) para ver la arquitectura detallada, diagramas de secuencia y entidad-relación, requisitos funcionales/no funcionales, catálogo completo de endpoints y el plan de recursos y costos para despliegue en producción.
 
-```
-App Android (Kotlin) ↔ API REST (Spring Boot) ↔ Base de Datos MySQL
-                     ↕
-              Sistema de Reacciones
-```
+---
 
-## ✨ Características Principales
+## 🏗️ Arquitectura General
 
-### 🔐 **Sistema de Autenticación Completo**
-- **JWT Authentication** con roles diferenciados (Estudiante/Administración)
-- **Registro con verificación por email** (sin campo de teléfono)
-- **Recuperación de contraseña** funcional
-- **Gestión de sesiones** persistente
-
-### 📝 **Foro Estudiantil Avanzado**
-- **Publicaciones** con tipos y prioridades
-- **Sistema de reacciones inteligente** (like/dislike con toggle)
-- **Comentarios completos** con edición y eliminación
-- **Permisos granulares** (solo autor o admin puede editar/eliminar)
-- **Moderación de contenido** por administración
-
-### 👨‍🏫 **Sistema de Recomendaciones de Profesores**
-- **Recomendaciones con calificación** (sistema de 1-5 estrellas)
-- **Referencias detalladas** de estudiantes
-- **Sistema de likes/dislikes** en recomendaciones
-- **Filtros por materia** y búsqueda avanzada
-- **Permisos de eliminación** (solo autor o admin)
-- **Estadísticas personales** y globales
-
-### 🛡️ **Seguridad y Permisos**
-- **Validación de permisos** en frontend y backend
-- **Tokens JWT** con expiración automática
-- **Roles diferenciados** con funcionalidades específicas
-- **Logs detallados** para debugging y auditoría
-
-## 📱 Funcionalidades de la App Android
-
-### Autenticación
-
-- **Registro**: Selección de cargo (Estudiante, Administración) - **Campo de teléfono eliminado**
-- **Verificación por email**: Sistema completo con códigos de verificación
-- **Inicio de sesión**: Con correo institucional y contraseña
-- **Recuperación de contraseña**: Funcionalidad completa implementada
-- **Validaciones**: Formato de email, contraseñas coincidentes, campos obligatorios
-
-### Perfil de Usuario
-
-- **Información personal**: Nombre, email, teléfono, dirección
-- **Carnet estudiantil digital**: Con diseño similar al carnet físico
-- **Actualización de datos**: Edición de información personal
-
-### Foro Estudiantil
-
-- **Publicaciones**: Crear, editar, eliminar posts con tipos y prioridades
-- **Sistema de reacciones inteligente**:
-  - ✅ **Toggle de likes/dislikes**: Un usuario solo puede dar una reacción por post
-  - ✅ **Cambio de reacción**: Cambiar de like a dislike y viceversa
-  - ✅ **Contadores precisos**: Basados en tabla de reacciones en BD
-  - ✅ **Estado persistente**: Las reacciones se mantienen al reiniciar la app
-- **Sistema de comentarios completo**:
-  - ✅ **Comentarios persistentes**: Se guardan en base de datos MySQL
-  - ✅ **Edición y eliminación**: Solo autor o administrador
-  - ✅ **Contadores automáticos**: Se actualizan en tiempo real
-  - ✅ **Relaciones correctas**: Usuario-Post-Comentario vinculados
-  - ✅ **API REST completa**: Crear, leer, actualizar, eliminar comentarios
-  - ✅ **Validación de permisos**: Backend y frontend sincronizados
-- **Sistema de roles**:
-  - **Estudiantes**: Publicar, reaccionar, comentar, guardar posts
-  - **Administración**: Publicar noticias, fijar posts, moderar contenido
-- **Moderación avanzada**: Aprobación, fijado y eliminación de contenido
-
-## 🗄️ Base de Datos MySQL
-
-### Tablas Principales
-
-- `users`: Información de usuarios con roles y datos personales (sin campo phone)
-- `posts`: Publicaciones del foro con tipos, prioridades y contadores
-- `reactions`: **Sistema de reacciones** (likes/dislikes) con restricción única por usuario-post
-- `comments`: **Sistema de comentarios** completamente funcional con relaciones
-- `student_teachers`: **Recomendaciones de profesores** con sistema de rating (1-5 estrellas)
-- `teacher_recommendation_reactions`: **Likes/dislikes** en recomendaciones de profesores
-
-- `moderation_logs`: Logs de moderación (estructura lista)
-
-### Instalación de la Base de Datos
-
-1. **Descargar e instalar XAMPP**
-
-   - https://www.apachefriends.org/
-
-2. **Iniciar servicios**
-
-   - Abrir XAMPP Control Panel
-   - Iniciar **Apache** y **MySQL**
-
-3. **Crear base de datos**
-   - Ir a http://localhost/phpmyadmin
-   - Ir a "Nueva"
-   - Importar archivo: `database/uniway_db.sql`
-   ```
-
-## 🚀 Backend Spring Boot
-
-### Requisitos
-
-- Java 17+
-- Maven 3.6+
-- MySQL 8.0+
-
-### Instalación
-
-1. **Clonar el repositorio**:
-
-   ```bash
-   git clone https://github.com/ocampox/Uniway
-   cd uniway
-   ```
-
-2. **Configurar la base de datos**:
-   Editar `backend/src/main/resources/application.yml`:
-
-   ```yaml
-   spring:
-     datasource:
-       url: jdbc:mysql://localhost:3306/uniway_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
-       username: root # o tu usuario de MySQL
-       password: tu_password_mysql
-   ```
-
-3. **Ejecutar el backend**:
-
-   ```bash
-   cd backend
-   mvn spring-boot:run
-   ```
-
-4. **Verificar la API**:
-   - Swagger UI: http://localhost:8080/api/swagger-ui.html
-   - API Docs: http://localhost:8080/api/api-docs
-
-### Endpoints Principales
-
-#### Autenticación
-
-- `POST /api/auth/register` - Registro de usuario
-- `POST /api/auth/login` - Inicio de sesión
-
-#### Posts
-
-- `GET /posts` - Obtener todas las publicaciones
-- `GET /posts/{id}` - Obtener publicación por ID
-- `POST /posts` - Crear nueva publicación
-- `POST /posts/dev` - Crear publicación (modo desarrollo)
-- `PUT /posts/{id}` - Actualizar publicación
-- `DELETE /posts/{id}` - Eliminar publicación
-
-#### Reacciones (Sistema Inteligente)
-
-- `POST /posts/{id}/like` - **Toggle like**: Dar/quitar like
-- `POST /posts/{id}/dislike` - **Toggle dislike**: Dar/quitar dislike
-- **Lógica implementada**:
-  - Si no hay reacción → Crear nueva reacción
-  - Si ya existe la misma reacción → Eliminar reacción (toggle off)
-  - Si existe reacción diferente → Cambiar tipo de reacción
-
-#### Comentarios (Sistema Completo)
-
-- `GET /comments/post/{postId}` - Obtener comentarios de una publicación
-- `POST /comments` - Crear nuevo comentario (con autenticación)
-- `POST /comments/dev` - Crear comentario (modo desarrollo)
-- `PUT /comments/{id}` - **Actualizar comentario** (con validación de permisos)
-- `DELETE /comments/{id}` - **Eliminar comentario** (con validación de permisos)
-- `POST /comments/{id}/approve` - Aprobar comentario (moderación)
-- `GET /comments/pending` - Obtener comentarios pendientes
-
-#### 🆕 Sistema de Recomendaciones de Profesores
-
-- `GET /teacher-recommendations` - Obtener todas las recomendaciones
-- `GET /teacher-recommendations?subject={materia}` - Filtrar por materia
-- `GET /teacher-recommendations?userId={id}` - Con estado del usuario
-- `GET /teacher-recommendations/user/{userId}` - Recomendaciones propias
-- `POST /teacher-recommendations` - Crear nueva recomendación **con rating (1-5 estrellas)**
-- `POST /teacher-recommendations/{id}/like` - **Toggle like**: Dar/quitar like
-- `POST /teacher-recommendations/{id}/dislike` - **Toggle dislike**: Dar/quitar dislike
-- `DELETE /teacher-recommendations/{id}` - **Eliminar recomendación** (con validación de permisos)
-- `GET /teacher-recommendations/stats/{userId}` - Estadísticas del usuario
-- `GET /teacher-recommendations/subjects` - Materias disponibles
-
-#### Autenticación y Verificación
-
-- `POST /auth/register` - Registro de usuario (sin campo teléfono)
-- `POST /auth/login` - Inicio de sesión
-- `POST /auth/verify-code` - Verificar código de email
-- `POST /auth/send-code` - Enviar código de verificación
-- `POST /auth/forgot-password` - Recuperación de contraseña
-
-**Lógica de Reacciones Implementada**:
-
-- Sin reacción → LIKE → Sin reacción
-- Sin reacción → DISLIKE → Sin reacción
-- LIKE → DISLIKE → LIKE
-- DISLIKE → LIKE → DISLIKE
-
-#### Utilidades
-
-- `GET /posts/health` - Verificar estado de la base de datos
-- `GET /posts/simple` - Obtener posts en formato simplificado
-
-## 📱 App Android
-
-### Requisitos
-
-- Android Studio Arctic Fox+
-- Android SDK 21+
-- Kotlin 1.7+
-
-### Instalación
-
-1. **Abrir en Android Studio**:
-
-   # Abrir el proyecto en Android Studio
-   # File -> Open -> Seleccionar la carpeta del proyecto
-   ```
-
-2. **Configurar la URL del backend**:
-   La app está configurada para desarrollo local:
-
-   ```kotlin
-   // ApiClient.kt
-   private const val BASE_URL = "http://10.0.2.2:8080/" // Para emulador
-   // Para dispositivo físico usar: "http://TU_IP_LOCAL:8080/"
-   ```
-
-3. **Ejecutar la aplicación**:
-   - Conectar dispositivo Android o usar emulador
-   - Ejecutar la app desde Android Studio
-
-### Estructura del Proyecto
-
-```
-app/src/main/java/com/universidad/uniway/
-├── data/                    # Modelos de datos
-│   ├── User.kt
-│   ├── Post.kt
-│   ├── Comment.kt
-│   ├── TeacherRecommendation.kt
-│   ├── UserRole.kt
-│   ├── PostType.kt
-│   └── PostPriority.kt
-├── network/                 # Capa de red
-│   ├── ApiClient.kt        # Cliente Retrofit
-│   ├── ApiService.kt       # Definición de endpoints (35+ endpoints)
-│   ├── ApiRepository.kt    # Repositorio de API
-│   └── TokenManager.kt     # Gestión de tokens JWT
-├── ui/
-│   ├── login/              # Autenticación
-│   │   ├── LoginFragment.kt
-│   │   └── LoginViewModel.kt
-│   ├── register/           # Registro (sin teléfono)
-│   │   ├── RegisterFragment.kt
-│   │   ├── RegisterViewModel.kt
-│   │   └── EmailVerificationFragment.kt
-│   ├── forgotpassword/     # Recuperación de contraseña
-│   │   ├── ForgotPasswordFragment.kt
-│   │   └── ForgotPasswordViewModel.kt
-│   ├── profile/            # Perfil de usuario
-│   │   ├── ProfileFragment.kt
-│   │   └── ProfileViewModel.kt
-│   ├── forum/              # Foro estudiantil
-│   │   ├── ForumFragment.kt
-│   │   ├── ForumViewModel.kt
-│   │   ├── PostAdapter.kt
-│   │   ├── CreatePostDialog.kt
-│   │   └── EditPostDialog.kt
-│   ├── comments/           # Sistema de comentarios
-│   │   ├── CommentsFragmentSimple.kt
-│   │   ├── CommentsViewModel.kt
-│   │   └── CommentAdapter.kt
-│   ├── teacher/            # Recomendaciones de profesores
-│   │   ├── AllRecommendationsFragment.kt
-│   │   ├── AllRecommendationsViewModel.kt
-│   │   ├── MyRecommendationsFragment.kt
-│   │   ├── MyRecommendationsViewModel.kt
-│   │   └── TeacherRecommendationAdapter.kt
-│   └── addteacher/         # Agregar recomendaciones
-│       ├── AddTeacherFragment.kt
-│       └── AddTeacherViewModel.kt
-├── MainActivity.kt         # Actividad principal con navegación
-├── AuthActivity.kt         # Actividad de autenticación
-└── SplashActivity.kt       # Pantalla de inicio
+```text
+App Android (Kotlin / MVVM / Room)  ◄──── HTTP REST + JWT ────►  API Spring Boot 3.2 (Java 17)
+                                    ◄─── WebSocket (STOMP) ───►          │
+                                                                         ▼
+                                                                  MySQL 8.0 (uniway_db)
 ```
 
-## 🔧 Configuración de Red
+### Stack Tecnológico
+- **Cliente Android:** Kotlin 2.0, Jetpack (`ViewModel`, `LiveData`, `Navigation`, `ViewBinding`), Room 2.6 (caché local SQLite), Retrofit 2.9 + OkHttp 4.12, `StompProtocolAndroid` + RxJava2, Coil 2.5 y Material Components (`minSdk 24`, `targetSdk 36`).
+- **Backend:** Java 17, Spring Boot 3.2 (`Web`, `Data JPA`, `Security`, `Validation`, `WebSocket`, `Mail`), JWT (`jjwt 0.11.5`), SpringDoc OpenAPI / Swagger UI y Maven.
+- **Base de Datos:** MySQL 8.0 / MariaDB 10.4+ con vistas, procedimientos almacenados y scripts de migración incremental.
 
-### Para desarrollo local:
+---
 
-1. **Backend**: Ejecutar en `http://localhost:8080`
-2. **Android Emulador**: Usar `http://10.0.2.2:8080`
-3. **Android Dispositivo**: Usar `http://TU_IP_LOCAL:8080`
+## ✨ Funcionalidades Principales
 
-### Verificar conectividad:
+### 🔐 Autenticación Institucional y Perfil
+- Registro exclusivo para correos `@pascualbravo.edu.co` con verificación mediante código OTP por email.
+- Inicio de sesión con **JWT**, opción de sesión persistente y recuperación de contraseña por correo.
+- Roles diferenciados (`STUDENT` y `ADMINISTRATION`) y perfil con carnet estudiantil digital.
+
+### 📝 Foro Estudiantil y Moderación
+- Publicaciones por categoría (`GENERAL`, `NEWS`, `ALERT`, `ANNOUNCEMENT`) y nivel de prioridad (`NORMAL`, `HIGH`, `URGENT`).
+- Reacciones *toggle* (`LIKE` / `DISLIKE`) con conteo persistente por usuario.
+- Comentarios con creación, edición y eliminación controlada por autoría o rol administrativo.
+- Interacción social directa: tocar el nombre o foto de cualquier autor abre una tarjeta contextual con su estado de amistad y acciones rápidas.
+
+### 👨‍🏫 Recomendaciones de Profesores
+- Reseñas de docentes con calificación de **1 a 5 estrellas**, asignatura y semestre.
+- Filtro dinámico por materia, votos de utilidad (*like/dislike*) y estadísticas por estudiante.
+
+### 🤝 Red de Amigos y Búsqueda de Usuarios
+- Búsqueda por nombre o correo (con *debounce* de 500 ms) y filtro por programa académico.
+- Envío, aceptación, rechazo e ignorado de solicitudes de amistad con badge de pendientes en tiempo real.
+- Lista alfabética de amigos con buscador local e indicador de presencia (*En línea* / última vez visto).
+
+### 💬 Chat 1 a 1 en Tiempo Real
+- Mensajería privada exclusiva entre amigos mediante **WebSocket + STOMP** (`/ws`) y respaldo automático por REST.
+- Caché local con **Room** para carga inmediata y consulta *offline* (últimos 200 mensajes por conversación).
+- Estados de mensaje (*Enviando*, *Enviado*, *Entregado*, *Leído*, *Error* con reintento), indicador *"Escribiendo..."*, paginación histórica de 50 mensajes y eliminación unilateral mediante gesto *swipe*.
+- Reconexión automática con *backoff* exponencial (`1s` a `16s`), *heartbeat* cada 30 s y *rate limiting* en servidor (10 mensajes/minuto).
+
+---
+
+## 🚀 Guía Rápida de Instalación (Desarrollo)
+
+### Requisitos Previos
+- **JDK 17+** y **Maven 3.8+**
+- **MySQL 8.0+** (o XAMPP / MariaDB 10.4+)
+- **Android Studio** (con Android SDK 36)
+
+### 1. Configurar Base de Datos
+1. Crear la base de datos `uniway_db` en MySQL (`utf8mb4_general_ci`).
+2. Importar el esquema base [`database/uniway_db.sql`](database/uniway_db.sql).
+3. *(Opcional si no usas `ddl-auto: update`)* Ejecutar [`database/migrations/000_unified_chat_and_friends_schema.sql`](database/migrations/000_unified_chat_and_friends_schema.sql).
+
+### 2. Iniciar el Backend
+Configura tus variables de entorno si difieren de los valores locales por defecto (`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `JWT_SECRET`, `MAIL_USERNAME`, `MAIL_PASSWORD`) en [`backend/src/main/resources/application.yml`](backend/src/main/resources/application.yml) y ejecuta:
 
 ```bash
-# Desde el dispositivo/emulador Android
-curl http://10.0.2.2:8080/posts/health
-
-# Respuesta esperada:
-{
-  "status": "OK",
-  "totalPosts": 1,
-  "totalUsers": 3,
-  "timestamp": "2024-01-15T10:30:00"
-}
-```
-
-### Para producción:
-
-1. **Backend**: Desplegar en servidor con IP pública
-2. **Android**: Actualizar `BASE_URL` en `ApiClient.kt`
-
-### Verificar sistema de comentarios:
-
-```bash
-# Probar endpoint de comentarios
-curl -X GET http://localhost:8080/comments/post/POST_ID
-
-# Crear comentario de prueba
-curl -X POST http://localhost:8080/comments/dev \
-  -H "Content-Type: application/json" \
-  -d '{
-    "postId": "POST_ID",
-    "authorEmail": "student001@unipascualbravo.edu.co",
-    "content": "Comentario de prueba"
-  }'
-```
-
-## 🛡️ Seguridad
-
-- **JWT**: Tokens para autenticación
-- **Validación**: Validación de datos en frontend y backend
-- **Roles**: Sistema de permisos por rol de usuario
-- **Moderación**: Aprobación de contenido por administración
-
-## 📊 Características del Foro
-
-### Tipos de Publicaciones
-
-- **GENERAL**: Publicaciones normales de estudiantes
-- **NEWS**: Noticias oficiales de administración
-- **ALERT**: Alertas de seguridad (aparecen destacadas)
-- **ANNOUNCEMENT**: Anuncios oficiales importantes
-
-### Prioridades
-
-- **NORMAL**: Contenido estándar (por defecto)
-- **HIGH**: Contenido importante
-- **URGENT**: Contenido crítico (alertas de seguridad)
-
-### Sistema de Reacciones Avanzado
-
-- **Toggle inteligente**: Click en like activo lo desactiva
-- **Cambio de reacción**: De like a dislike automáticamente
-- **Restricción por usuario**: Solo una reacción por usuario por post
-- **Contadores en tiempo real**: Actualizados desde la base de datos
-- **Persistencia**: Las reacciones se mantienen entre sesiones
-
-### Sistema de Comentarios Completo
-
-- **Persistencia en BD**: Comentarios guardados permanentemente en MySQL
-- **Contadores automáticos**: Se actualizan en tiempo real en los posts
-- **API REST completa**: Endpoints para CRUD de comentarios
-- **Relaciones correctas**: Usuario-Post-Comentario vinculados por FK
-- **Interfaz Android**: Pantalla dedicada para ver y crear comentarios
-- **Aprobación automática**: Comentarios se publican inmediatamente
-- **Logs detallados**: Sistema de debugging completo
-
-### Sistema de Moderación
-
-- **Aprobación automática**: Posts se publican inmediatamente (configurable)
-- **Fijado**: Administración puede fijar posts importantes
-- **Eliminación**: Moderadores pueden eliminar contenido inapropiado
-- **Logs de moderación**: Registro de todas las acciones de moderación
-
-## 🚀 Despliegue
-
-### Backend (Spring Boot)
-
-```bash
-# Compilar y ejecutar en desarrollo
 cd backend
 mvn spring-boot:run
+```
 
+- **API Base:** `http://localhost:8080`
+- **WebSocket STOMP:** `ws://localhost:8080/ws`
+- **Swagger UI:** `http://localhost:8080/swagger-ui.html`
 
-## 📄 Licencia
+### 3. Compilar y Ejecutar la App Android
+1. Abre la carpeta raíz del proyecto en **Android Studio**.
+2. Revisa la configuración de host en [`app/src/main/java/com/universidad/uniway/config/AppConfig.kt`](app/src/main/java/com/universidad/uniway/config/AppConfig.kt):
+   - **Emulador Android (por defecto):** `HOST = "10.0.2.2"`, `PORT = 8080`.
+   - **Dispositivo físico en la misma red local:** cambia `HOST` por la IP local de tu equipo (ej. `192.168.1.50`).
+3. Ejecuta la app desde Android Studio o por consola:
 
-Este proyecto está bajo la Licencia MIT - ver el archivo [LICENSE](LICENSE) para detalles.
+```bash
+./gradlew :app:installDebug
+```
 
-## � Estado del Proyecto
+---
 
-### ✅ Funcionalidades Implementadas
+## 🧪 Pruebas
 
-#### 🔐 **Autenticación Completa**
-- [x] **Registro simplificado** 
-- [x] **Verificación por email** con códigos de verificación
-- [x] **Inicio de sesión** con JWT
-- [x] **Recuperación de contraseña** funcional
-- [x] **Gestión de roles** (Estudiante/Administración)
+```bash
+# Pruebas unitarias, JPA y WebSocket STOMP del backend
+cd backend
+mvn test
 
-#### 📝 **Foro Estudiantil Avanzado**
-- [x] **Sistema de publicaciones** con tipos y prioridades
-- [x] **Reacciones inteligentes** (like/dislike con toggle)
-- [x] **Comentarios completos** con persistencia en BD
-- [x] **Edición/eliminación** de posts y comentarios (solo autor o admin)
-- [x] **Validación de permisos** en frontend y backend
-- [x] **Moderación de contenido** por administración
+# Pruebas unitarias del cliente Android
+./gradlew :app:testDebugUnitTest
+```
 
-#### 👨‍🏫 **Sistema de Recomendaciones de Profesores**
-- [x] **Recomendaciones con rating** (sistema de 1-5 estrellas)
-- [x] **Referencias detalladas** de estudiantes
-- [x] **Sistema de likes/dislikes** con toggle inteligente
-- [x] **Filtros por materia** y búsqueda avanzada
-- [x] **Eliminación con permisos** (solo autor o admin)
-- [x] **Vista optimizada** con contadores pre-calculados
-- [x] **Procedimientos almacenados** para rendimiento
-- [x] **10+ endpoints REST** completamente funcionales
+Los artefactos adicionales de validación y calidad se encuentran en:
+- [`Tests de seguridad/`](Tests%20de%20seguridad/) — Script e informe de pruebas de seguridad basadas en riesgos (RBT).
+- [`Latex/`](Latex/) — Plan e informe académico de pruebas.
 
-#### 🛡️ **Seguridad y Arquitectura**
-- [x] **API REST completa** con 35+ endpoints
-- [x] **Base de datos MySQL** optimizada (sin tabla notifications)
-- [x] **Manejo de errores** y logs detallados
-- [x] **Interfaz Android nativa** con Material Design
-- [x] **TokenManager** para gestión de sesiones
-- [x] **Validaciones** en frontend y backend
+---
 
-### 🚧 Posibles Mejoras Futuras
+## 📂 Estructura del Proyecto
 
-- [ ] **Posts guardados/favoritos** (estructura de BD lista)
-- [ ] **Notificaciones push** (estructura eliminada por simplicidad)
-- [ ] **Búsqueda avanzada** en foro y recomendaciones
-- [ ] **Modo offline** con sincronización
-- [ ] **Estadísticas avanzadas** de uso
-- [ ] **Sistema de reportes** de contenido inapropiado
-- [ ] **Integración con calendario** académico
-- [ ] **Chat directo** entre estudiantes
+```text
+UniWay/
+├── app/                     # Cliente nativo Android (Kotlin, MVVM, Room, Retrofit, STOMP)
+├── backend/                 # Servidor Spring Boot 3.2 (REST API, WebSocket STOMP, JWT, JPA)
+├── database/                # Esquema base MySQL y migraciones de amigos/chat
+├── docs/                    # Documentación integral y guía de producción
+├── Latex/                   # Documentación académica y plan de pruebas
+├── Tests de seguridad/      # Pruebas e informe de seguridad RBT
+├── README.md                # Guía principal del repositorio
+└── LICENSE                  # Licencia MIT
+```
 
-### 📈 Métricas del Proyecto
+---
 
-#### 📊 **Estadísticas Generales**
-- **Líneas de código**: ~30,000+
-- **Endpoints API**: 35+ (incluye autenticación, foro, comentarios, recomendaciones)
-- **Pantallas Android**: 15+ (login, registro, foro, comentarios, recomendaciones, perfil)
-- **Controladores Backend**: 7 (Auth, Post, Comment, TeacherRecommendation, User, Verification, Compatibility)
+## 📄 Licencia y Autores
 
-#### 🗄️ **Base de Datos**
-- **Tablas principales**: 7 (users, posts, reactions, comments, student_teachers, teacher_recommendation_reactions, moderation_logs)
-- **Vistas optimizadas**: 2 (post_with_author, teacher_recommendations_with_reactions)
-- **Procedimientos almacenados**: 6 para consultas complejas
-- **Triggers**: 6 para auditoría automática
-- **Índices optimizados**: 25+ para rendimiento máximo
-
-#### 🏗️ **Arquitectura Android**
-- **Fragments**: 15+ con patrón MVVM
-- **ViewModels**: 12+ con LiveData
-- **Adapters**: 5+ para RecyclerViews
-- **Layouts**: 20+ con Material Design
-- **Navegación**: Bottom Navigation + Navigation Component
-
-#### 🔧 **Backend Spring Boot**
-- **Servicios**: 6+ con lógica de negocio
-- **Repositorios**: 8+ con consultas JPA
-- **DTOs**: 15+ para transferencia de datos
-- **Entidades JPA**: 8+ con relaciones
-- **Configuración**: JWT, CORS, Swagger, MySQL
-
-## 👥 Autores
-
-- **Estudiantes**: Alejandro Ocampo y Juan David Pérez
-- **Universidad**: Institución Universitaria Pascual Bravo
-- **Versión**: 2.0.0
-- **Última actualización**: Octubre 2025
-
+- **Autores:** Alejandro Ocampo y Juan David Pérez
+- **Institución:** Institución Universitaria Pascual Bravo
+- **Licencia:** Distribuido bajo la licencia [MIT](LICENSE).

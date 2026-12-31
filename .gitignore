@@ -1,5 +1,47 @@
-
-
-# Project exclude paths
+# ============================================================================
+# Android & Gradle
+# ============================================================================
 /.gradle/
+.gradle/
 /build/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+.externalNativeBuild/
+.cxx/
+
+# ============================================================================
+# Backend (Spring Boot / Maven)
+# ============================================================================
+backend/target/
+target/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+
+# ============================================================================
+# IDEs & Herramientas (Android Studio, IntelliJ, VS Code, Kiro)
+# ============================================================================
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.kiro/
+
+# ============================================================================
+# Sistema Operativo & Logs Temporales
+# ============================================================================
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.bak
