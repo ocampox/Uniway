@@ -2,7 +2,7 @@
 
 **Plataforma Móvil Estudiantil para la Institución Universitaria Pascual Bravo**  
 **Versión:** 3.0.0  
-**Autores:** Alejandro Ocampo y Juan David Pérez  
+**Autores:** Alejandro Ocampo Narváez
 
 ---
 
