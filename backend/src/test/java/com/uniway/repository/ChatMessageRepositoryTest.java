@@ -4,6 +4,7 @@ import com.uniway.entity.ChatMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.data.domain.Page;
@@ -27,8 +28,13 @@ import static org.assertj.core.api.Assertions.assertThat;
  * - Actualización de estados (read receipts - Requirement 6.6)
  * - Soft delete de conversaciones
  * - Consultas para lista de conversaciones
+ * 
+ * NOTA: Estos tests requieren una base de datos H2 o MySQL configurada.
+ * Para ejecutarlos, agregue H2 a las dependencias del pom.xml o configure
+ * application-test.properties con una base de datos de prueba.
  */
 @DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @ActiveProfiles("test")
 class ChatMessageRepositoryTest {
     

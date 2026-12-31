@@ -2,6 +2,7 @@ package com.uniway.repository;
 
 import com.uniway.entity.Friendship;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -10,200 +11,158 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Repository para gestionar operaciones de base de datos relacionadas con amistades.
+ * FriendshipRepository - Repositorio para operaciones de base de datos con la entidad Friendship
  * 
- * Esta interfaz proporciona métodos CRUD estándar de JpaRepository más consultas
- * personalizadas para operaciones específicas del sistema de amigos.
+ * Este repositorio maneja todas las operaciones relacionadas con amistades entre usuarios.
+ * Las amistades son bidireccionales y normalizadas (userId1 < userId2) para prevenir duplicados.
  * 
- * IMPORTANTE - Normalización de IDs:
- * Todas las consultas deben tener en cuenta que las amistades están normalizadas
- * (userId1 < userId2). Por lo tanto, para verificar si dos usuarios son amigos,
- * debemos buscar en ambas columnas.
+ * Características importantes:
+ * - Consultas bidireccionales para encontrar amistades en cualquier dirección
+ * - Validaciones de existencia de amistad antes de permitir chat
+ * - Contadores de amigos para estadísticas de perfil
+ * - Operaciones de eliminación para remover amistades
  * 
- * Métodos principales:
- * - findAllFriendshipsForUser: Obtiene todas las amistades de un usuario
- * - areFriends: Verifica si dos usuarios son amigos
- * - countFriendsByUserId: Cuenta el total de amigos de un usuario
- * - findByUserPair: Encuentra una amistad específica entre dos usuarios
- * - findAllByUserId: Obtiene amistades filtradas solo por un usuario
+ * Consultas disponibles:
+ * - Obtener lista de amigos de un usuario
+ * - Verificar si dos usuarios son amigos
+ * - Contar amigos de un usuario
+ * - Buscar amistad por par de usuarios
+ * - Eliminar amistad entre usuarios
  * 
  * Requirements: 1.3, 1.4, 3.1
- * 
- * @see Friendship
  */
 @Repository
 public interface FriendshipRepository extends JpaRepository<Friendship, String> {
     
-    /**
-     * Encuentra todas las amistades en las que participa un usuario específico.
-     * 
-     * Como las amistades están normalizadas, el userId puede aparecer en cualquiera
-     * de las dos columnas (user_id_1 o user_id_2). Esta consulta busca en ambas.
-     * 
-     * Ejemplo de uso:
-     *   List<Friendship> friendships = repository.findAllFriendshipsForUser("user-123");
-     *   // Retorna todas las relaciones donde user-123 es userId1 O userId2
-     * 
-     * @param userId ID del usuario cuyas amistades se desean obtener
-     * @return Lista de amistades en las que el usuario participa (puede estar vacía)
-     * 
-     * Requirements: 3.1 (Mostrar todos los amigos)
-     */
-    @Query("SELECT f FROM Friendship f WHERE f.userId1 = :userId OR f.userId2 = :userId")
-    List<Friendship> findAllFriendshipsForUser(@Param("userId") String userId);
+    // ==================== CONSULTAS DE BÚSQUEDA ====================
     
     /**
-     * Verifica si dos usuarios son amigos.
+     * Encuentra todas las amistades donde el usuario participa (como userId1 o userId2)
+     * Retorna las amistades ordenadas por fecha de creación (más recientes primero)
      * 
-     * Esta consulta busca una relación de amistad entre dos usuarios sin importar
-     * el orden (puede ser userIdA-userIdB o userIdB-userIdA debido a la normalización).
-     * 
-     * NOTA: Esta consulta es case-sensitive con los IDs de usuario.
-     * 
-     * Ejemplo de uso:
-     *   boolean areFriends = repository.areFriends("user-123", "user-456");
-     *   // Retorna true si existe una Friendship con (123,456) o (456,123)
-     * 
-     * @param userId1 ID del primer usuario
-     * @param userId2 ID del segundo usuario
-     * @return true si existe una relación de amistad, false en caso contrario
-     * 
-     * Requirements: 1.4 (Verificar si ya son amigos para mostrar "Enviar mensaje")
+     * @param userId ID del usuario del cual obtener amistades
+     * @return Lista de amistades donde el usuario participa
      */
-    @Query("SELECT CASE WHEN COUNT(f) > 0 THEN true ELSE false END FROM Friendship f " +
-           "WHERE (f.userId1 = :userId1 AND f.userId2 = :userId2) " +
-           "OR (f.userId1 = :userId2 AND f.userId2 = :userId1)")
-    boolean areFriends(@Param("userId1") String userId1, @Param("userId2") String userId2);
+    @Query("SELECT f FROM Friendship f WHERE f.userId1 = :userId OR f.userId2 = :userId ORDER BY f.createdAt DESC")
+    List<Friendship> findByUserId(@Param("userId") String userId);
     
     /**
-     * Cuenta el número total de amigos que tiene un usuario.
+     * Encuentra todas las amistades de un usuario con la información de los amigos cargada
+     * Versión optimizada que hace JOIN FETCH con las entidades User
      * 
-     * Como el usuario puede aparecer en cualquiera de las dos columnas,
-     * la consulta verifica ambas posiciones.
-     * 
-     * Este método es útil para mostrar estadísticas y el encabezado de la lista de amigos.
-     * 
-     * Ejemplo de uso:
-     *   long friendCount = repository.countFriendsByUserId("user-123");
-     *   // Retorna 15 si el usuario tiene 15 amigos
-     * 
-     * @param userId ID del usuario cuyo número de amigos se quiere contar
-     * @return Número total de amigos (0 si no tiene amigos)
-     * 
-     * Requirements: 3.7 (Mostrar número total de amigos en el encabezado)
-     */
-    @Query("SELECT COUNT(f) FROM Friendship f WHERE f.userId1 = :userId OR f.userId2 = :userId")
-    long countFriendsByUserId(@Param("userId") String userId);
-    
-    /**
-     * Encuentra una relación de amistad específica entre dos usuarios.
-     * 
-     * Esta consulta busca una Friendship existente entre dos usuarios sin importar
-     * el orden en que se proporcionen los IDs (considera la normalización).
-     * 
-     * Retorna Optional.empty() si no existe amistad entre los usuarios.
-     * 
-     * Ejemplo de uso:
-     *   Optional<Friendship> friendship = repository.findByUserPair("user-123", "user-456");
-     *   if (friendship.isPresent()) {
-     *       // Existe amistad, realizar operación
-     *   }
-     * 
-     * @param userId1 ID del primer usuario
-     * @param userId2 ID del segundo usuario
-     * @return Optional conteniendo la Friendship si existe, Optional.empty() en caso contrario
-     * 
-     * Requirements: 1.4 (Obtener amistad para operaciones), 3.4 (Eliminar amistad)
+     * @param userId ID del usuario del cual obtener amistades con usuarios cargados
+     * @return Lista de amistades con entidades User precargadas
      */
     @Query("SELECT f FROM Friendship f " +
-           "WHERE (f.userId1 = :userId1 AND f.userId2 = :userId2) " +
-           "OR (f.userId1 = :userId2 AND f.userId2 = :userId1)")
-    Optional<Friendship> findByUserPair(@Param("userId1") String userId1, @Param("userId2") String userId2);
-    
-    /**
-     * Encuentra todas las amistades donde el usuario especificado aparece como userId1.
-     * 
-     * NOTA: Este método NO considera la normalización y solo busca en la columna userId1.
-     * Para obtener TODAS las amistades de un usuario, use findAllFriendshipsForUser.
-     * 
-     * Este método es útil para consultas específicas donde se necesita filtrar
-     * por la posición normalizada del usuario.
-     * 
-     * @param userId1 ID del usuario a buscar en la columna userId1
-     * @return Lista de amistades donde el usuario es userId1 (puede estar vacía)
-     */
-    List<Friendship> findAllByUserId1(String userId1);
-    
-    /**
-     * Encuentra todas las amistades donde el usuario especificado aparece como userId2.
-     * 
-     * NOTA: Este método NO considera la normalización y solo busca en la columna userId2.
-     * Para obtener TODAS las amistades de un usuario, use findAllFriendshipsForUser.
-     * 
-     * Este método es útil para consultas específicas donde se necesita filtrar
-     * por la posición normalizada del usuario.
-     * 
-     * @param userId2 ID del usuario a buscar en la columna userId2
-     * @return Lista de amistades donde el usuario es userId2 (puede estar vacía)
-     */
-    List<Friendship> findAllByUserId2(String userId2);
-    
-    /**
-     * Elimina todas las amistades en las que participa un usuario específico.
-     * 
-     * Este método es útil cuando se elimina un usuario del sistema y se necesita
-     * limpiar todas sus relaciones de amistad.
-     * 
-     * ADVERTENCIA: Esta operación es irreversible y eliminará todas las amistades
-     * del usuario proporcionado.
-     * 
-     * @param userId ID del usuario cuyas amistades se desean eliminar
-     * @return Número de amistades eliminadas
-     * 
-     * Requirements: 3.4 (Eliminar amigo - limpieza en cascada)
-     */
-    @Query("DELETE FROM Friendship f WHERE f.userId1 = :userId OR f.userId2 = :userId")
-    int deleteAllByUserId(@Param("userId") String userId);
-    
-    /**
-     * Verifica si existe una relación de amistad específica entre dos usuarios.
-     * 
-     * Similar a areFriends(), pero usa el mecanismo existsBy de Spring Data JPA.
-     * Esta consulta puede ser más eficiente que areFriends() para verificaciones simples.
-     * 
-     * @param userId1 ID del primer usuario
-     * @param userId2 ID del segundo usuario
-     * @return true si existe la amistad, false en caso contrario
-     * 
-     * Requirements: 1.4 (Verificar estado de amistad)
-     */
-    @Query("SELECT CASE WHEN COUNT(f) > 0 THEN true ELSE false END FROM Friendship f " +
-           "WHERE (f.userId1 = :userId1 AND f.userId2 = :userId2) " +
-           "OR (f.userId1 = :userId2 AND f.userId2 = :userId1)")
-    boolean existsByUserPair(@Param("userId1") String userId1, @Param("userId2") String userId2);
-    
-    /**
-     * Obtiene todas las amistades ordenadas por fecha de creación (más recientes primero).
-     * 
-     * Este método puede ser útil para estadísticas o paneles de administración
-     * que necesiten ver las últimas amistades formadas en el sistema.
-     * 
-     * @return Lista de todas las amistades ordenadas por createdAt descendente
-     */
-    List<Friendship> findAllByOrderByCreatedAtDesc();
-    
-    /**
-     * Obtiene las amistades de un usuario ordenadas por fecha de creación (más recientes primero).
-     * 
-     * Útil para mostrar los amigos de un usuario ordenados por cuándo se hicieron amigos.
-     * 
-     * @param userId ID del usuario cuyas amistades se desean obtener
-     * @return Lista de amistades del usuario ordenadas por createdAt descendente
-     * 
-     * Requirements: 3.1 (Mostrar amigos con ordenación)
-     */
-    @Query("SELECT f FROM Friendship f " +
+           "LEFT JOIN FETCH f.user1 " +
+           "LEFT JOIN FETCH f.user2 " +
            "WHERE f.userId1 = :userId OR f.userId2 = :userId " +
            "ORDER BY f.createdAt DESC")
-    List<Friendship> findAllFriendshipsForUserOrderByCreatedAt(@Param("userId") String userId);
+    List<Friendship> findByUserIdWithUsers(@Param("userId") String userId);
+    
+    /**
+     * Busca una amistad entre dos usuarios específicos (bidireccional)
+     * Busca tanto (userA, userB) como (userB, userA) debido a normalización
+     * 
+     * @param userId1 ID del primer usuario
+     * @param userId2 ID del segundo usuario
+     * @return Optional con la amistad si existe, vacío si no
+     */
+    @Query("SELECT f FROM Friendship f WHERE " +
+           "(f.userId1 = :userId1 AND f.userId2 = :userId2) OR " +
+           "(f.userId1 = :userId2 AND f.userId2 = :userId1)")
+    Optional<Friendship> findByUserPair(@Param("userId1") String userId1, 
+                                        @Param("userId2") String userId2);
+    
+    // ==================== VALIDACIONES DE EXISTENCIA ====================
+    
+    /**
+     * Verifica si dos usuarios son amigos (amistad bidireccional)
+     * Usado para validar si un usuario puede enviar mensajes a otro
+     * 
+     * @param userId1 ID del primer usuario
+     * @param userId2 ID del segundo usuario
+     * @return true si existe una amistad entre ambos usuarios, false si no
+     */
+    @Query("SELECT CASE WHEN COUNT(f) > 0 THEN true ELSE false END FROM Friendship f WHERE " +
+           "(f.userId1 = :userId1 AND f.userId2 = :userId2) OR " +
+           "(f.userId1 = :userId2 AND f.userId2 = :userId1)")
+    boolean areFriends(@Param("userId1") String userId1, 
+                      @Param("userId2") String userId2);
+    
+    /**
+     * Verifica si existe una amistad específica usando solo userId1 y userId2
+     * Útil para prevenir duplicados antes de crear una nueva amistad
+     * 
+     * @param userId1 ID del primer usuario (normalizado, menor)
+     * @param userId2 ID del segundo usuario (normalizado, mayor)
+     * @return true si existe la amistad con esos IDs en ese orden, false si no
+     */
+    boolean existsByUserId1AndUserId2(String userId1, String userId2);
+    
+    // ==================== CONTADORES Y ESTADÍSTICAS ====================
+    
+    /**
+     * Cuenta el número total de amigos de un usuario
+     * Usado para mostrar estadísticas en el perfil del usuario
+     * 
+     * @param userId ID del usuario del cual contar amigos
+     * @return Número de amigos del usuario
+     */
+    @Query("SELECT COUNT(f) FROM Friendship f WHERE f.userId1 = :userId OR f.userId2 = :userId")
+    long countByUserId(@Param("userId") String userId);
+    
+    // ==================== OPERACIONES DE MODIFICACIÓN ====================
+    
+    /**
+     * Elimina la amistad entre dos usuarios (bidireccional)
+     * Busca y elimina la amistad sin importar el orden de los IDs
+     * 
+     * @param userId1 ID del primer usuario
+     * @param userId2 ID del segundo usuario
+     */
+    @Modifying
+    @Query("DELETE FROM Friendship f WHERE " +
+           "(f.userId1 = :userId1 AND f.userId2 = :userId2) OR " +
+           "(f.userId1 = :userId2 AND f.userId2 = :userId1)")
+    void deleteByUserPair(@Param("userId1") String userId1, 
+                         @Param("userId2") String userId2);
+    
+    /**
+     * Elimina todas las amistades de un usuario específico
+     * Usado cuando se elimina una cuenta de usuario
+     * 
+     * @param userId ID del usuario cuyas amistades eliminar
+     */
+    @Modifying
+    @Query("DELETE FROM Friendship f WHERE f.userId1 = :userId OR f.userId2 = :userId")
+    void deleteAllByUserId(@Param("userId") String userId);
+    
+    // ==================== CONSULTAS AVANZADAS ====================
+    
+    /**
+     * Obtiene los IDs de todos los amigos de un usuario
+     * Útil para obtener rápidamente la lista de IDs sin cargar entidades completas
+     * 
+     * @param userId ID del usuario del cual obtener IDs de amigos
+     * @return Lista de IDs de los amigos del usuario
+     */
+    @Query("SELECT CASE WHEN f.userId1 = :userId THEN f.userId2 ELSE f.userId1 END " +
+           "FROM Friendship f WHERE f.userId1 = :userId OR f.userId2 = :userId")
+    List<String> findFriendIds(@Param("userId") String userId);
+    
+    /**
+     * Obtiene amistades creadas después de una fecha específica
+     * Útil para notificaciones o feeds de actividad
+     * 
+     * @param userId ID del usuario
+     * @param sinceDate Fecha desde la cual buscar (formato: yyyy-MM-dd HH:mm:ss)
+     * @return Lista de amistades nuevas
+     */
+    @Query("SELECT f FROM Friendship f WHERE " +
+           "(f.userId1 = :userId OR f.userId2 = :userId) AND " +
+           "f.createdAt > CAST(:sinceDate AS timestamp) " +
+           "ORDER BY f.createdAt DESC")
+    List<Friendship> findRecentFriendships(@Param("userId") String userId, 
+                                          @Param("sinceDate") String sinceDate);
 }

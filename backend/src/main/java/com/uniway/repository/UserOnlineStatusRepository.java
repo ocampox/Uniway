@@ -14,108 +14,160 @@ import java.util.Optional;
 /**
  * UserOnlineStatusRepository - Repositorio para operaciones de base de datos con UserOnlineStatus
  * 
- * Este repositorio extiende JpaRepository para obtener operaciones CRUD básicas
- * y define consultas personalizadas para el manejo del estado en línea de usuarios.
+ * Este repositorio maneja todas las operaciones relacionadas con el estado en línea de los usuarios.
+ * Se utiliza principalmente por el sistema de WebSocket para actualizar y consultar la presencia
+ * de usuarios en tiempo real.
  * 
  * Características importantes:
- * - Seguimiento de usuarios en línea para el sistema de chat
- * - Consultas para amigos en línea de un usuario específico
- * - Actualización de estado y última conexión
- * - Operaciones optimizadas para indicadores de presencia
+ * - Consultas de usuarios en línea para mostrar indicadores de presencia
+ * - Actualizaciones de estado al conectar/desconectar WebSocket
+ * - Integración con el sistema de amistades para mostrar amigos en línea
+ * - Gestión de timestamps de última conexión
  * 
  * Consultas disponibles:
- * - Obtener estado por ID de usuario
+ * - Buscar estado por user ID
  * - Obtener todos los usuarios en línea
  * - Obtener amigos en línea de un usuario
- * - Actualizar estado en línea y última conexión
+ * - Actualizar estado de conexión
+ * 
+ * Requirements: 12.1, 12.2
  */
 @Repository
 public interface UserOnlineStatusRepository extends JpaRepository<UserOnlineStatus, String> {
     
+    // ==================== CONSULTAS DE BÚSQUEDA ====================
+    
     /**
-     * Obtiene el estado en línea de un usuario específico por su ID
+     * Busca el estado en línea de un usuario específico
+     * 
      * @param userId ID del usuario
-     * @return Optional con el estado si existe, vacío si no existe
+     * @return Optional con el estado si existe, vacío si no
      */
     Optional<UserOnlineStatus> findByUserId(String userId);
     
     /**
-     * Obtiene todos los usuarios que están actualmente en línea (isOnline = true)
-     * Útil para mostrar lista general de usuarios conectados
+     * Obtiene todos los usuarios que están actualmente en línea
+     * Útil para estadísticas y monitoreo del sistema
+     * 
      * @return Lista de estados de usuarios en línea
      */
-    @Query("SELECT uos FROM UserOnlineStatus uos WHERE uos.isOnline = true")
+    @Query("SELECT u FROM UserOnlineStatus u WHERE u.isOnline = true ORDER BY u.lastSeen DESC")
     List<UserOnlineStatus> findAllOnlineUsers();
     
     /**
-     * Obtiene los amigos del usuario que están actualmente en línea
-     * Esta consulta une con la tabla de friendships para obtener solo amigos
-     * @param userId ID del usuario para buscar sus amigos en línea
-     * @return Lista de estados de amigos en línea
+     * Obtiene los amigos en línea de un usuario específico
+     * Combina la tabla de amistades con el estado en línea
+     * 
+     * @param userId ID del usuario del cual obtener amigos en línea
+     * @return Lista de estados de amigos que están en línea
      */
-    @Query("SELECT uos FROM UserOnlineStatus uos " +
-           "WHERE uos.isOnline = true " +
-           "AND (uos.userId IN " +
-           "(SELECT f.userId2 FROM Friendship f WHERE f.userId1 = :userId) " +
-           "OR uos.userId IN " +
-           "(SELECT f.userId1 FROM Friendship f WHERE f.userId2 = :userId))")
+    @Query("SELECT u FROM UserOnlineStatus u WHERE u.isOnline = true AND u.userId IN " +
+           "(SELECT CASE WHEN f.userId1 = :userId THEN f.userId2 ELSE f.userId1 END " +
+           "FROM Friendship f WHERE f.userId1 = :userId OR f.userId2 = :userId)")
     List<UserOnlineStatus> findOnlineFriends(@Param("userId") String userId);
     
     /**
-     * Actualiza el estado en línea de un usuario específico
-     * @param userId ID del usuario
-     * @param isOnline Nuevo estado en línea (true/false)
-     * @param lastSeen Timestamp de la última conexión
-     * @return Número de registros actualizados
+     * Obtiene los IDs de amigos en línea de un usuario
+     * Versión optimizada que solo retorna IDs sin cargar entidades completas
+     * 
+     * @param userId ID del usuario del cual obtener IDs de amigos en línea
+     * @return Lista de IDs de amigos en línea
      */
-    @Modifying
-    @Query("UPDATE UserOnlineStatus uos SET uos.isOnline = :isOnline, uos.lastSeen = :lastSeen WHERE uos.userId = :userId")
-    int updateStatus(@Param("userId") String userId, 
-                     @Param("isOnline") Boolean isOnline, 
-                     @Param("lastSeen") LocalDateTime lastSeen);
+    @Query("SELECT u.userId FROM UserOnlineStatus u WHERE u.isOnline = true AND u.userId IN " +
+           "(SELECT CASE WHEN f.userId1 = :userId THEN f.userId2 ELSE f.userId1 END " +
+           "FROM Friendship f WHERE f.userId1 = :userId OR f.userId2 = :userId)")
+    List<String> findOnlineFriendIds(@Param("userId") String userId);
+    
+    // ==================== VALIDACIONES DE EXISTENCIA ====================
     
     /**
-     * Actualiza solo el timestamp de última conexión sin cambiar el estado
-     * Útil para mantener actualizado el lastSeen de usuarios activos
-     * @param userId ID del usuario
-     * @param lastSeen Timestamp de la última actividad
-     * @return Número de registros actualizados
+     * Verifica si un usuario está actualmente en línea
+     * 
+     * @param userId ID del usuario a verificar
+     * @return true si el usuario está en línea, false si no
      */
-    @Modifying
-    @Query("UPDATE UserOnlineStatus uos SET uos.lastSeen = :lastSeen WHERE uos.userId = :userId")
-    int updateLastSeen(@Param("userId") String userId, 
-                       @Param("lastSeen") LocalDateTime lastSeen);
-    
-    /**
-     * Verifica si un usuario específico está en línea
-     * @param userId ID del usuario
-     * @return true si el usuario está en línea, false en caso contrario
-     */
-    @Query("SELECT CASE WHEN COUNT(uos) > 0 THEN true ELSE false END FROM UserOnlineStatus uos WHERE uos.userId = :userId AND uos.isOnline = true")
+    @Query("SELECT CASE WHEN COUNT(u) > 0 THEN true ELSE false END " +
+           "FROM UserOnlineStatus u WHERE u.userId = :userId AND u.isOnline = true")
     boolean isUserOnline(@Param("userId") String userId);
     
     /**
      * Cuenta cuántos usuarios están actualmente en línea
-     * @return Número de usuarios conectados
+     * 
+     * @return Número de usuarios en línea
      */
-    @Query("SELECT COUNT(uos) FROM UserOnlineStatus uos WHERE uos.isOnline = true")
-    long countOnlineUsers();
+    long countByIsOnlineTrue();
+    
+    // ==================== OPERACIONES DE MODIFICACIÓN ====================
     
     /**
-     * Obtiene usuarios que estuvieron en línea desde una fecha específica
-     * @param since Fecha desde la cual buscar usuarios activos
-     * @return Lista de estados de usuarios activos desde la fecha
+     * Marca a un usuario como en línea y actualiza el timestamp
+     * Se llama cuando el usuario establece una conexión WebSocket
+     * 
+     * @param userId ID del usuario a marcar como en línea
+     * @param timestamp Momento actual de la conexión
      */
-    @Query("SELECT uos FROM UserOnlineStatus uos WHERE uos.lastSeen >= :since ORDER BY uos.lastSeen DESC")
-    List<UserOnlineStatus> findRecentlyActive(@Param("since") LocalDateTime since);
+    @Modifying
+    @Query("UPDATE UserOnlineStatus u SET u.isOnline = true, u.lastSeen = :timestamp " +
+           "WHERE u.userId = :userId")
+    void markUserOnline(@Param("userId") String userId, 
+                       @Param("timestamp") LocalDateTime timestamp);
+    
+    /**
+     * Marca a un usuario como desconectado y actualiza el timestamp
+     * Se llama cuando el usuario cierra su conexión WebSocket
+     * 
+     * @param userId ID del usuario a marcar como desconectado
+     * @param timestamp Momento de la desconexión
+     */
+    @Modifying
+    @Query("UPDATE UserOnlineStatus u SET u.isOnline = false, u.lastSeen = :timestamp " +
+           "WHERE u.userId = :userId")
+    void markUserOffline(@Param("userId") String userId, 
+                        @Param("timestamp") LocalDateTime timestamp);
+    
+    /**
+     * Actualiza solo el timestamp de última conexión sin cambiar el estado
+     * Se puede usar para mantener activa la sesión durante heartbeats
+     * 
+     * @param userId ID del usuario
+     * @param timestamp Nuevo timestamp de actividad
+     */
+    @Modifying
+    @Query("UPDATE UserOnlineStatus u SET u.lastSeen = :timestamp WHERE u.userId = :userId")
+    void updateLastSeen(@Param("userId") String userId, 
+                       @Param("timestamp") LocalDateTime timestamp);
     
     /**
      * Marca todos los usuarios como desconectados
-     * Útil en caso de reinicio del servidor o mantenimiento
-     * @param lastSeen Timestamp a asignar como última conexión
-     * @return Número de registros actualizados
+     * Útil para limpieza al reiniciar el servidor
      */
     @Modifying
-    @Query("UPDATE UserOnlineStatus uos SET uos.isOnline = false, uos.lastSeen = :lastSeen WHERE uos.isOnline = true")
-    int markAllOffline(@Param("lastSeen") LocalDateTime lastSeen);
+    @Query("UPDATE UserOnlineStatus u SET u.isOnline = false, u.lastSeen = :timestamp")
+    void markAllUsersOffline(@Param("timestamp") LocalDateTime timestamp);
+    
+    // ==================== CONSULTAS DE LIMPIEZA ====================
+    
+    /**
+     * Encuentra usuarios que han estado inactivos por más de un período específico
+     * Útil para limpiar conexiones colgadas o sesiones zombies
+     * 
+     * @param threshold Timestamp límite (usuarios con lastSeen anterior a esto se consideran inactivos)
+     * @return Lista de IDs de usuarios inactivos que aún están marcados como en línea
+     */
+    @Query("SELECT u.userId FROM UserOnlineStatus u " +
+           "WHERE u.isOnline = true AND u.lastSeen < :threshold")
+    List<String> findStaleOnlineUsers(@Param("threshold") LocalDateTime threshold);
+    
+    /**
+     * Marca como desconectados a todos los usuarios inactivos por más de un período
+     * Limpieza automática de sesiones zombies
+     * 
+     * @param threshold Timestamp límite
+     * @param currentTime Timestamp actual para actualizar lastSeen
+     */
+    @Modifying
+    @Query("UPDATE UserOnlineStatus u SET u.isOnline = false, u.lastSeen = :currentTime " +
+           "WHERE u.isOnline = true AND u.lastSeen < :threshold")
+    void markStaleUsersOffline(@Param("threshold") LocalDateTime threshold, 
+                               @Param("currentTime") LocalDateTime currentTime);
 }
