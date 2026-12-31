@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="@dimen/spacing_xs">
+
+    <!-- Message Container aligned to right -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:maxWidth="280dp"
+        android:orientation="vertical">
+
+        <!-- Message Bubble -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardMessage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="@color/primary"
+            app:cardCornerRadius="@dimen/radius_md"
+            app:cardElevation="@dimen/elevation_xs"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_sm">
+
+                <!-- Message Content -->
+                <TextView
+                    android:id="@+id/textViewMessage"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Mensaje enviado por mi"
+                    android:textAppearance="@style/TextAppearance.UniWay.Body1"
+                    android:textColor="@color/on_primary"
+                    android:lineSpacingMultiplier="1.2"
+                    tools:text="Este es un mensaje de ejemplo que puede ser más largo y ocupar varias líneas" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Timestamp and Status Row -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="2dp"
+            android:layout_marginEnd="@dimen/spacing_xxs"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <!-- Message Status -->
+            <TextView
+                android:id="@+id/textViewStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="✓✓"
+                android:textAppearance="@style/TextAppearance.UniWay.Caption"
+                android:textColor="@color/text_tertiary"
+                android:textSize="10sp"
+                android:layout_marginEnd="2dp"
+                tools:text="✓✓" />
+
+            <!-- Timestamp -->
+            <TextView
+                android:id="@+id/textViewTimestamp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="10:30 AM"
+                android:textAppearance="@style/TextAppearance.UniWay.Caption"
+                android:textColor="@color/text_tertiary"
+                android:textSize="10sp"
+                tools:text="10:30 AM" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</FrameLayout>
