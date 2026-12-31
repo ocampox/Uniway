@@ -16,6 +16,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import com.universidad.uniway.databinding.FragmentConversationBinding
+import com.universidad.uniway.util.HapticFeedbackHelper
+import com.universidad.uniway.util.PrefetchingLinearLayoutManager
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
@@ -103,6 +105,7 @@ class ConversationFragment : Fragment() {
     /**
      * Configura el RecyclerView de mensajes con infinite scroll.
      * Requirements: 10.1, 10.2, 10.3, 10.5
+     * Task 32.2: Optimizado con RecycledViewPool para mejor rendimiento
      */
     private fun setupRecyclerView() {
         messageAdapter = MessageAdapter(currentUserId) { message ->
@@ -112,7 +115,7 @@ class ConversationFragment : Fragment() {
             }
         }
         
-        val layoutManager = LinearLayoutManager(requireContext()).apply {
+        val layoutManager = PrefetchingLinearLayoutManager(requireContext()).apply {
             stackFromEnd = true  // Los mensajes nuevos aparecen abajo
         }
         
@@ -120,6 +123,11 @@ class ConversationFragment : Fragment() {
             this.layoutManager = layoutManager
             adapter = messageAdapter
             setHasFixedSize(false)
+            
+            // Task 32.2: Configurar pool de ViewHolders reciclados
+            setItemViewCacheSize(20) // Cache para 20 mensajes fuera de pantalla
+            recycledViewPool.setMaxRecycledViews(1, 15) // 15 ViewHolders para mensajes enviados
+            recycledViewPool.setMaxRecycledViews(2, 15) // 15 ViewHolders para mensajes recibidos
             
             // Listener para infinite scroll (Task 24.8)
             addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -200,9 +208,11 @@ class ConversationFragment : Fragment() {
     /**
      * Configura el botón de envío.
      * Requirements: 6.1
+     * Task 33.5: Con haptic feedback
      */
     private fun setupSendButton() {
         binding.buttonSend.setOnClickListener {
+            HapticFeedbackHelper.performHeavyClick(it) // Task 33.5
             sendMessage()
         }
     }
@@ -226,9 +236,11 @@ class ConversationFragment : Fragment() {
     /**
      * Configura el FAB de scroll to bottom.
      * Requirement 14.6
+     * Task 33.4: Con haptic feedback
      */
     private fun setupScrollToBottomFab() {
         binding.fabScrollToBottom.setOnClickListener {
+            HapticFeedbackHelper.performClick(it) // Task 33.4
             scrollToBottom(smooth = true)
         }
         binding.fabScrollToBottom.hide() // Inicialmente oculto

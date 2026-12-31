@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.universidad.uniway.R
 import com.universidad.uniway.data.model.Friend
 import com.universidad.uniway.databinding.ItemFriendBinding
+import com.universidad.uniway.util.ImageLoader
 import java.time.Duration
 import java.time.LocalDateTime
 
@@ -60,8 +61,11 @@ class FriendAdapter(
                 textViewName.text = friend.fullName
                 textViewProgram.text = friend.program ?: "Programa no especificado"
                 
-                // TODO: Cargar imagen de perfil cuando se implemente Glide/Coil
-                // imageViewAvatar.load(friend.profileImageUrl)
+                // Load profile picture with caching (Task 32.1)
+                ImageLoader.loadProfilePicture(
+                    imageView = imageViewAvatar,
+                    imageUrl = friend.profileImageUrl
+                )
                 
                 // Estado en línea (Requirement 3.2)
                 if (friend.isOnline) {

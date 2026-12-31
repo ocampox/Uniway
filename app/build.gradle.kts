@@ -81,7 +81,13 @@ dependencies {
     // Desugaring de java.time para compatibilidad con minSdk 24
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
     
+    // Coil para carga de imágenes con caché
+    implementation("io.coil-kt:coil:2.5.0")
+    
+    // Testing dependencies (Task 34) - Basic JUnit only
     testImplementation(libs.junit)
+    
+    // Android UI testing (Task 35)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 }

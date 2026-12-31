@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.universidad.uniway.data.model.Conversation
 import com.universidad.uniway.databinding.ItemConversationBinding
+import com.universidad.uniway.util.ImageLoader
 
 /**
  * Adapter para la lista de conversaciones con DiffUtil para actualizaciones eficientes.
@@ -89,8 +90,11 @@ class ConversationAdapter(
                     onConversationClick(conversation)
                 }
                 
-                // TODO: Cargar imagen de perfil cuando se implemente Glide/Coil
-                // Para ahora, se usa el placeholder por defecto
+                // Load profile picture with caching (Task 32.1)
+                ImageLoader.loadProfilePicture(
+                    imageView = imageViewAvatar,
+                    imageUrl = conversation.friendProfileUrl
+                )
             }
         }
     }

@@ -10,6 +10,7 @@ import com.universidad.uniway.R
 import com.universidad.uniway.data.model.FriendshipStatus
 import com.universidad.uniway.data.repository.UserSearchResult
 import com.universidad.uniway.databinding.ItemUserSearchBinding
+import com.universidad.uniway.util.ImageLoader
 
 /**
  * Adapter para la lista de resultados de búsqueda de usuarios.
@@ -49,8 +50,11 @@ class UserSearchAdapter(
                 textViewName.text = user.fullName
                 textViewProgram.text = user.program ?: "Programa no especificado"
                 
-                // TODO: Cargar imagen de perfil cuando se implemente Glide/Coil
-                // imageViewAvatar.load(user.profileImageUrl)
+                // Load profile picture with caching (Task 32.1)
+                ImageLoader.loadProfilePicture(
+                    imageView = imageViewAvatar,
+                    imageUrl = user.profileImageUrl
+                )
                 
                 // Estado en línea
                 if (user.isOnline) {

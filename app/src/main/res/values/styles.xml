@@ -33,6 +33,26 @@
         <item name="android:textColor">@color/text_tertiary</item>
     </style>
 
+    <style name="TextAppearance.UniWay.Headline6" parent="TextAppearance.MaterialComponents.Headline6">
+        <item name="fontFamily">@font/ubuntu_font_family</item>
+        <item name="android:textSize">@dimen/text_heading</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.UniWay.Subtitle1" parent="TextAppearance.MaterialComponents.Subtitle1">
+        <item name="fontFamily">@font/ubuntu_font_family</item>
+        <item name="android:textSize">@dimen/text_md</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <style name="TextAppearance.UniWay.Button" parent="TextAppearance.MaterialComponents.Button">
+        <item name="fontFamily">@font/ubuntu_font_family</item>
+        <item name="android:textSize">@dimen/text_md</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <!-- Button Styles -->
     <style name="Widget.UniWay.Button" parent="Widget.MaterialComponents.Button">
         <item name="android:minHeight">@dimen/button_height</item>

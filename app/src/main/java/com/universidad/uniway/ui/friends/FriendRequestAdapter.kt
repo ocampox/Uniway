@@ -7,6 +7,8 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.universidad.uniway.data.model.FriendRequest
 import com.universidad.uniway.databinding.ItemFriendRequestBinding
+import com.universidad.uniway.util.HapticFeedbackHelper
+import com.universidad.uniway.util.ImageLoader
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -52,21 +54,27 @@ class FriendRequestAdapter(
                 // Fecha de envío (Requirement 2.6)
                 textViewDate.text = formatRequestDate(request.createdAt)
                 
-                // TODO: Cargar imagen de perfil cuando se implemente Glide/Coil
-                // imageViewAvatar.load(request.senderProfilePictureUrl)
+                // Load profile picture with caching (Task 32.1)
+                ImageLoader.loadProfilePicture(
+                    imageView = imageViewAvatar,
+                    imageUrl = request.senderProfileImageUrl
+                )
                 
-                // Botón Aceptar (Requirement 2.3)
+                // Botón Aceptar (Requirement 2.3, Task 33.3)
                 buttonAccept.setOnClickListener {
+                    HapticFeedbackHelper.performHeavyClick(it) // Task 33.5
                     onAcceptClick(request)
                 }
                 
-                // Botón Rechazar (Requirement 2.4)
+                // Botón Rechazar (Requirement 2.4, Task 33.3)
                 buttonReject.setOnClickListener {
+                    HapticFeedbackHelper.performReject(it) // Task 33.5
                     onRejectClick(request)
                 }
                 
                 // Click en el card puede mostrar el perfil del usuario
                 cardRequest.setOnClickListener {
+                    HapticFeedbackHelper.performLightClick(it) // Task 33.4
                     // TODO: Navegar al perfil del usuario
                 }
             }

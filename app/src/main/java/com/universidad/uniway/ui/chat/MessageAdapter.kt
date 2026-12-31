@@ -10,17 +10,24 @@ import com.universidad.uniway.data.model.ChatMessage
 import com.universidad.uniway.data.model.MessageStatus
 import com.universidad.uniway.databinding.ItemChatMessageReceivedBinding
 import com.universidad.uniway.databinding.ItemChatMessageSentBinding
+import com.universidad.uniway.util.ImageLoader
 import java.time.Duration
 import java.time.LocalDateTime
 
 /**
  * Adapter para mensajes de chat con ViewHolders separados para enviados/recibidos.
  * Requirements: 6.8, 6.9, 14.3, 15.4
+ * Task 32.2: Optimizado con stable IDs para mejor reciclaje de vistas
  */
 class MessageAdapter(
     private val currentUserId: String,
     private val onMessageLongClick: ((ChatMessage) -> Unit)? = null
 ) : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(MessageDiffCallback()) {
+
+    init {
+        // Task 32.2: Usar IDs estables mejora el reciclaje de vistas
+        setHasStableIds(true)
+    }
 
     companion object {
         private const val VIEW_TYPE_SENT = 1
@@ -33,6 +40,11 @@ class MessageAdapter(
     override fun getItemViewType(position: Int): Int {
         val message = getItem(position)
         return if (message.isSentByMe) VIEW_TYPE_SENT else VIEW_TYPE_RECEIVED
+    }
+
+    // Task 32.2: Override para usar IDs estables basados en el ID del mensaje
+    override fun getItemId(position: Int): Long {
+        return getItem(position).id.hashCode().toLong()
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -175,8 +187,11 @@ class MessageAdapter(
                     cardAvatar.visibility = View.VISIBLE
                     viewAvatarSpacer.visibility = View.GONE
                     
-                    // TODO: Cargar imagen de perfil cuando se implemente Glide/Coil
-                    // imageViewAvatar.load(message.senderProfileUrl)
+                    // Load profile picture with caching (Task 32.1)
+                    ImageLoader.loadProfilePicture(
+                        imageView = imageViewAvatar,
+                        imageUrl = message.senderProfileUrl
+                    )
                 } else {
                     cardAvatar.visibility = View.GONE
                     viewAvatarSpacer.visibility = View.VISIBLE
