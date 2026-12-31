@@ -105,6 +105,52 @@ public class UserService {
         throw new RuntimeException("Usuario no encontrado con ID: " + id);
     }
     
+    // ==================== BÚSQUEDA DE USUARIOS ====================
+    
+    /**
+     * Busca usuarios por nombre o email con filtros opcionales
+     * 
+     * @param query Texto de búsqueda (nombre o email)
+     * @param program Filtro opcional por programa académico
+     * @param currentUserId ID del usuario actual (para excluirlo de resultados)
+     * @return Lista de usuarios que coinciden con la búsqueda
+     * 
+     * Requirements: 4.2, 4.3, 4.4, 4.5
+     */
+    public List<User> searchUsers(String query, String program, String currentUserId) {
+        System.out.println("=== DEBUG: searchUsers ===");
+        System.out.println("Query: " + query + ", Program: " + program);
+        
+        // Validar que el query tenga al menos 3 caracteres (Requirement 4.2)
+        if (query == null || query.trim().length() < 3) {
+            throw new RuntimeException("La búsqueda debe tener al menos 3 caracteres");
+        }
+        
+        List<User> results;
+        
+        if (program != null && !program.trim().isEmpty()) {
+            // Buscar con filtro de programa
+            results = userRepository.searchUsersByNameOrEmailAndProgram(
+                query.trim().toLowerCase(), 
+                program.trim()
+            );
+        } else {
+            // Buscar solo por nombre o email
+            results = userRepository.searchUsersByNameOrEmail(
+                query.trim().toLowerCase()
+            );
+        }
+        
+        // Excluir al usuario actual de los resultados
+        if (currentUserId != null) {
+            results.removeIf(user -> user.getId().equals(currentUserId));
+        }
+        
+        System.out.println("Usuarios encontrados: " + results.size());
+        
+        return results;
+    }
+    
     public com.uniway.dto.UserDto convertToDto(User user) {
         return new com.uniway.dto.UserDto(
             user.getId(),

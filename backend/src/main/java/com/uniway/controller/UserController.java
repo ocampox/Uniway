@@ -24,6 +24,9 @@ public class UserController {
     @Autowired
     private UserService userService;
     
+    @Autowired
+    private com.uniway.service.FriendService friendService;
+    
     @GetMapping("/{id}")
     @Operation(summary = "Obtener usuario por ID")
     public ResponseEntity<UserDto> getUserById(@PathVariable String id) {
@@ -115,6 +118,153 @@ public class UserController {
             .map(userService::convertToDto)
             .collect(Collectors.toList());
         return ResponseEntity.ok(userDtos);
+    }
+    
+    // ==================== BÚSQUEDA DE USUARIOS ====================
+    
+    /**
+     * GET /users/search - Buscar usuarios por nombre o email
+     * 
+     * Búsqueda con debouncing en el frontend (mínimo 3 caracteres).
+     * Incluye el estado de amistad en cada resultado.
+     * 
+     * @param query Texto de búsqueda (mínimo 3 caracteres)
+     * @param program Filtro opcional por programa académico
+     * @param currentUserId ID del usuario actual (para excluirlo y obtener estado de amistad)
+     * @return ResponseEntity con lista de usuarios y su estado de amistad
+     * 
+     * Requirements: 4.2, 4.4, 4.5, 4.8
+     */
+    @GetMapping("/search")
+    @Operation(summary = "Buscar usuarios por nombre o email con filtros")
+    public ResponseEntity<?> searchUsers(
+            @RequestParam String query,
+            @RequestParam(required = false) String program,
+            @RequestHeader("User-Id") String currentUserId) {
+        try {
+            System.out.println("=== DEBUG: GET /users/search ===");
+            System.out.println("Query: " + query + ", Program: " + program);
+            System.out.println("Current User ID: " + currentUserId);
+            
+            // Validar longitud mínima (Requirement 4.2)
+            if (query.length() < 3) {
+                Map<String, String> error = new HashMap<>();
+                error.put("error", "La búsqueda debe tener al menos 3 caracteres");
+                return ResponseEntity.badRequest().body(error);
+            }
+            
+            // Buscar usuarios
+            List<User> users = userService.searchUsers(query, program, currentUserId);
+            
+            // Convertir a DTOs con estado de amistad
+            List<com.uniway.dto.UserSearchDto> searchResults = users.stream()
+                .map(user -> {
+                    // Obtener estado de amistad (Requirement 4.4)
+                    String friendshipStatus = getFriendshipStatus(currentUserId, user.getId());
+                    
+                    return new com.uniway.dto.UserSearchDto(
+                        user.getId(),
+                        user.getFullName(),
+                        user.getEmail(),
+                        user.getProgram(),
+                        user.getProfileImageUrl(),
+                        friendshipStatus
+                    );
+                })
+                .collect(Collectors.toList());
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("users", searchResults);
+            response.put("count", searchResults.size());
+            
+            System.out.println("Resultados de búsqueda: " + searchResults.size());
+            
+            return ResponseEntity.ok(response);
+            
+        } catch (RuntimeException e) {
+            System.err.println("=== ERROR: Buscando usuarios ===");
+            System.err.println("Error: " + e.getMessage());
+            
+            Map<String, String> error = new HashMap<>();
+            error.put("error", e.getMessage());
+            return ResponseEntity.badRequest().body(error);
+        } catch (Exception e) {
+            System.err.println("=== ERROR: Buscando usuarios ===");
+            System.err.println("Error: " + e.getMessage());
+            e.printStackTrace();
+            
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Error al buscar usuarios: " + e.getMessage());
+            return ResponseEntity.status(500).body(error);
+        }
+    }
+    
+    /**
+     * GET /users/{userId}/profile - Obtener perfil de usuario con estado de amistad
+     * 
+     * @param userId ID del usuario cuyo perfil se consulta
+     * @param currentUserId ID del usuario actual
+     * @return ResponseEntity con perfil del usuario y estado de amistad
+     * 
+     * Requirements: 4.4
+     */
+    @GetMapping("/{userId}/profile")
+    @Operation(summary = "Obtener perfil de usuario con estado de amistad")
+    public ResponseEntity<?> getUserProfile(
+            @PathVariable String userId,
+            @RequestHeader("User-Id") String currentUserId) {
+        try {
+            System.out.println("=== DEBUG: GET /users/" + userId + "/profile ===");
+            System.out.println("Current User ID: " + currentUserId);
+            
+            Optional<User> userOpt = userService.findById(userId);
+            if (!userOpt.isPresent()) {
+                return ResponseEntity.notFound().build();
+            }
+            
+            User user = userOpt.get();
+            UserDto userDto = userService.convertToDto(user);
+            
+            // Obtener estado de amistad (Requirement 4.4)
+            String friendshipStatus = getFriendshipStatus(currentUserId, userId);
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("user", userDto);
+            response.put("friendshipStatus", friendshipStatus);
+            
+            return ResponseEntity.ok(response);
+            
+        } catch (Exception e) {
+            System.err.println("=== ERROR: Obteniendo perfil ===");
+            System.err.println("Error: " + e.getMessage());
+            e.printStackTrace();
+            
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Error al obtener perfil: " + e.getMessage());
+            return ResponseEntity.status(500).body(error);
+        }
+    }
+    
+    /**
+     * Obtiene el estado de amistad entre dos usuarios
+     * Helper method para incluir en resultados de búsqueda
+     */
+    private String getFriendshipStatus(String currentUserId, String targetUserId) {
+        try {
+            // Si es el mismo usuario
+            if (currentUserId.equals(targetUserId)) {
+                return "SELF";
+            }
+            
+            // Usar FriendService para obtener el estado real
+            com.uniway.dto.FriendshipStatusDto status = 
+                friendService.getFriendshipStatus(currentUserId, targetUserId);
+            
+            return status.getStatus();
+        } catch (Exception e) {
+            System.err.println("Error obteniendo estado de amistad: " + e.getMessage());
+            return "NONE";
+        }
     }
     
     // Clases internas para requests

@@ -1,42 +1,39 @@
 package com.uniway.dto;
 
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 /**
- * DTO for typing indicator events via WebSocket
- * Used in /app/chat.typing endpoint and /user/queue/typing subscription
- * 
- * Validates: Requirements 8.1, 8.2
+ * DTO for typing indicator messages sent by clients.
  */
 public class TypingIndicatorDto {
     
-    @NotBlank(message = "User ID is required")
-    private String userId;
+    @NotNull(message = "El ID del receptor es requerido")
+    private String receiverId;
     
-    private Boolean isTyping;
+    @NotNull(message = "El estado de escritura es requerido")
+    private boolean typing;
     
-    // Constructors
-    public TypingIndicatorDto() {}
-    
-    public TypingIndicatorDto(String userId, Boolean isTyping) {
-        this.userId = userId;
-        this.isTyping = isTyping;
+    public TypingIndicatorDto() {
     }
     
-    // Getters and Setters
-    public String getUserId() {
-        return userId;
+    public TypingIndicatorDto(String receiverId, boolean typing) {
+        this.receiverId = receiverId;
+        this.typing = typing;
     }
     
-    public void setUserId(String userId) {
-        this.userId = userId;
+    public String getReceiverId() {
+        return receiverId;
     }
     
-    public Boolean getIsTyping() {
-        return isTyping;
+    public void setReceiverId(String receiverId) {
+        this.receiverId = receiverId;
     }
     
-    public void setIsTyping(Boolean isTyping) {
-        this.isTyping = isTyping;
+    public boolean isTyping() {
+        return typing;
+    }
+    
+    public void setTyping(boolean typing) {
+        this.typing = typing;
     }
 }
