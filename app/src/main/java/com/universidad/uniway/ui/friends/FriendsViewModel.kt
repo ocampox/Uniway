@@ -49,11 +49,18 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
     private val _isLoadingRequests = MutableLiveData<Boolean>()
     val isLoadingRequests: LiveData<Boolean> = _isLoadingRequests
 
+    private val _isLoading = MutableLiveData<Boolean>()
+    val isLoading: LiveData<Boolean> = _isLoading
+
     private val _error = MutableLiveData<String?>()
     val error: LiveData<String?> = _error
 
     private val _successMessage = MutableLiveData<String?>()
     val successMessage: LiveData<String?> = _successMessage
+
+    // Estado de amistad para un usuario específico
+    private val _friendshipStatus = MutableLiveData<com.universidad.uniway.data.model.FriendshipStatus>()
+    val friendshipStatus: LiveData<com.universidad.uniway.data.model.FriendshipStatus> = _friendshipStatus
 
     // Query de búsqueda (Requirement 3.5)
     private var currentSearchQuery: String = ""
@@ -261,5 +268,69 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
     fun refresh() {
         loadFriends()
         loadFriendRequests()
+    }
+
+    /**
+     * Verifica el estado de amistad con un usuario específico.
+     */
+    fun checkFriendshipStatus(userId: String) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _error.value = ""
+
+            val result = friendRepository.getFriendshipStatus(userId)
+            result.onSuccess { status ->
+                Log.d(TAG, "Friendship status with $userId: $status")
+                _friendshipStatus.value = status
+            }.onFailure { exception ->
+                Log.e(TAG, "Error checking friendship status", exception)
+                _error.value = "Error al verificar estado: ${exception.message}"
+                _friendshipStatus.value = com.universidad.uniway.data.model.FriendshipStatus.ERROR
+            }
+
+            _isLoading.value = false
+        }
+    }
+
+    /**
+     * Envía una solicitud de amistad a un usuario.
+     */
+    fun sendFriendRequest(userId: String) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _error.value = ""
+
+            val result = friendRepository.sendFriendRequest(userId)
+            result.onSuccess {
+                Log.d(TAG, "Friend request sent to $userId")
+                _successMessage.value = "Solicitud enviada"
+            }.onFailure { exception ->
+                Log.e(TAG, "Error sending friend request", exception)
+                _error.value = "Error al enviar solicitud: ${exception.message}"
+            }
+
+            _isLoading.value = false
+        }
+    }
+
+    /**
+     * Elimina un amigo por ID.
+     */
+    fun removeFriend(friendId: String) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _error.value = ""
+
+            val result = friendRepository.removeFriend(friendId)
+            result.onSuccess {
+                Log.d(TAG, "Friend removed: $friendId")
+                _successMessage.value = "Amigo eliminado"
+            }.onFailure { exception ->
+                Log.e(TAG, "Error removing friend", exception)
+                _error.value = "Error al eliminar amigo: ${exception.message}"
+            }
+
+            _isLoading.value = false
+        }
     }
 }

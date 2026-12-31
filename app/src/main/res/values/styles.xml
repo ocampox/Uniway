@@ -53,6 +53,12 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <!-- Image Styles -->
+    <style name="CircleImageView">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
     <!-- Button Styles -->
     <style name="Widget.UniWay.Button" parent="Widget.MaterialComponents.Button">
         <item name="android:minHeight">@dimen/button_height</item>

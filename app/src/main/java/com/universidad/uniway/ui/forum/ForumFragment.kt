@@ -62,9 +62,9 @@ class ForumFragment : Fragment() {
             onLikeClick = { post -> onLikeClick(post) },
             onDislikeClick = { post -> onDislikeClick(post) },
             onCommentClick = { post -> onCommentClick(post) },
-
             onEditClick = { post -> onEditClick(post) },
-            onDeleteClick = { post -> onDeleteClick(post) }
+            onDeleteClick = { post -> onDeleteClick(post) },
+            onAuthorClick = { authorId, authorName -> onAuthorClick(authorId, authorName) }
         )
         
         binding.recyclerViewPosts.apply {
@@ -141,7 +141,10 @@ class ForumFragment : Fragment() {
             .commit()
     }
 
-
+    private fun onAuthorClick(authorId: String, authorName: String) {
+        val dialog = com.universidad.uniway.ui.dialogs.UserActionDialog.newInstance(authorId, authorName)
+        dialog.show(parentFragmentManager, "UserActionDialog")
+    }
 
     private fun onEditClick(post: Post) {
         if (!viewModel.canEditPost(post)) {

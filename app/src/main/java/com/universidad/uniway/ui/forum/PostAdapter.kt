@@ -22,9 +22,9 @@ class PostAdapter(
     private val onLikeClick: (Post) -> Unit,
     private val onDislikeClick: (Post) -> Unit,
     private val onCommentClick: (Post) -> Unit,
-
     private val onEditClick: (Post) -> Unit,
-    private val onDeleteClick: (Post) -> Unit
+    private val onDeleteClick: (Post) -> Unit,
+    private val onAuthorClick: (authorId: String, authorName: String) -> Unit
 ) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
 
     private val dateFormat = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
@@ -110,6 +110,16 @@ class PostAdapter(
 
         holder.imageViewEdit.setOnClickListener { onEditClick(post) }
         holder.imageViewDelete.setOnClickListener { onDeleteClick(post) }
+        
+        // Click en el avatar o nombre del autor
+        val authorClickListener = View.OnClickListener {
+            // No permitir click en el propio perfil
+            if (post.authorId != getCurrentUserId()) {
+                onAuthorClick(post.authorId, post.authorName)
+            }
+        }
+        holder.imageViewAvatar.setOnClickListener(authorClickListener)
+        holder.textViewAuthor.setOnClickListener(authorClickListener)
         
         // Click en el post completo
         holder.itemView.setOnClickListener { onPostClick(post) }

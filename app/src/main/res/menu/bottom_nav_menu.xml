@@ -7,14 +7,19 @@
         android:title="@string/menu_forum" />
 
     <item
+        android:id="@+id/nav_chats"
+        android:icon="@drawable/ic_chat"
+        android:title="@string/menu_chats" />
+
+    <item
+        android:id="@+id/nav_friends"
+        android:icon="@drawable/ic_friends"
+        android:title="@string/menu_friends" />
+
+    <item
         android:id="@+id/nav_profile"
         android:icon="@drawable/ic_menu_gallery"
         android:title="@string/menu_profile" />
-
-    <item
-        android:id="@+id/nav_teacher_detail"
-        android:icon="@drawable/ic_menu_slideshow"
-        android:title="@string/menu_teachers" />
 
 </menu>
 
