@@ -5,7 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.badge.BadgeDrawable
 import com.google.android.material.snackbar.Snackbar
@@ -22,7 +22,8 @@ class FriendsFragment : Fragment() {
     private var _binding: FragmentFriendsBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: FriendsViewModel by viewModels()
+    // Usar activityViewModels() para compartir con las pestañas
+    private val viewModel: FriendsViewModel by activityViewModels()
 
     private lateinit var pagerAdapter: FriendsPagerAdapter
     private var requestsBadge: BadgeDrawable? = null
@@ -38,6 +39,9 @@ class FriendsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        // Inicializar ViewModel
+        viewModel.initialize()
 
         setupViewPager()
         setupTabLayout()

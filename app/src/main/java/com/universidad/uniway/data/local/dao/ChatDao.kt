@@ -216,6 +216,8 @@ interface ChatDao {
     
     /**
      * Obtiene todas las conversaciones ordenadas por último mensaje.
+     * Nota: Usa friend_id como clave única. Si necesitas multi-usuario, 
+     * agrega current_user_id a la tabla y filtra aquí.
      */
     @Query("SELECT * FROM conversations ORDER BY last_message_time DESC")
     fun getAllConversations(): Flow<List<ConversationEntity>>

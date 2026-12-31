@@ -83,6 +83,16 @@ class LoginViewModel(private val context: Context) : ViewModel() {
         val user = userRepository.getUserByEmail(email)
         
         if (user != null && user.password == password) {
+            // Usuario encontrado localmente - Generar token fake para permitir chat/amigos
+            val fakeToken = "fake_jwt_token_${System.currentTimeMillis()}_${user.id.hashCode()}"
+            tokenManager.saveToken(fakeToken)
+            tokenManager.saveUserInfo(
+                userId = user.id,
+                email = user.email,
+                fullName = user.fullName,
+                role = user.role.name
+            )
+            
             // Usuario encontrado localmente
             userRepository.setCurrentUser(user)
             _loginResult.value = LoginResult.Success(user)

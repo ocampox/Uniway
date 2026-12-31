@@ -4,13 +4,16 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import com.universidad.uniway.R
 import com.universidad.uniway.databinding.FragmentChatListBinding
 import com.universidad.uniway.network.TokenManager
 
@@ -196,22 +199,28 @@ class ChatListFragment : Fragment() {
      * Requirements: 7.3
      */
     private fun navigateToConversation(friendId: String, friendName: String) {
-        // TODO: Implementar navegación a ConversationFragment
-        // val action = ChatListFragmentDirections.actionChatListToConversation(friendId, friendName)
-        // findNavController().navigate(action)
-        
-        Snackbar.make(binding.root, "Navegando a chat con $friendName", Snackbar.LENGTH_SHORT).show()
+        try {
+            findNavController().navigate(
+                R.id.nav_conversation,
+                bundleOf(
+                    "friendId" to friendId,
+                    "friendName" to friendName
+                )
+            )
+        } catch (e: Exception) {
+            Snackbar.make(binding.root, "Error al abrir conversación: ${e.message}", Snackbar.LENGTH_SHORT).show()
+        }
     }
 
     /**
      * Navega a la lista de amigos para iniciar un nuevo chat.
      */
     private fun navigateToFriendsList() {
-        // TODO: Implementar navegación a FriendsFragment
-        // val action = ChatListFragmentDirections.actionChatListToFriends()
-        // findNavController().navigate(action)
-        
-        Snackbar.make(binding.root, "Navegando a lista de amigos", Snackbar.LENGTH_SHORT).show()
+        try {
+            findNavController().navigate(R.id.nav_friends)
+        } catch (e: Exception) {
+            Snackbar.make(binding.root, "Error al abrir amigos: ${e.message}", Snackbar.LENGTH_SHORT).show()
+        }
     }
 
     override fun onDestroyView() {

@@ -5,23 +5,21 @@ import android.os.Bundle
 import android.view.View
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.universidad.uniway.R
 import com.universidad.uniway.databinding.DialogUserActionBinding
 import com.universidad.uniway.data.model.FriendshipStatus
 import com.universidad.uniway.ui.friends.FriendsViewModel
-import com.universidad.uniway.ui.ViewModelFactory
 
 class UserActionDialog : DialogFragment() {
 
     private var _binding: DialogUserActionBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: FriendsViewModel by lazy {
-        ViewModelProvider(this, ViewModelFactory(requireContext()))[FriendsViewModel::class.java]
-    }
+    // Usar by viewModels() que crea automáticamente AndroidViewModel
+    private val viewModel: FriendsViewModel by viewModels()
 
     private val userId: String by lazy { 
         arguments?.getString(ARG_USER_ID) ?: "" 
@@ -34,14 +32,19 @@ class UserActionDialog : DialogFragment() {
         _binding = DialogUserActionBinding.inflate(layoutInflater)
 
         setupUI()
-        setupObservers()
+        // NO observar aquí, esperar a onStart
         
-        // Cargar estado de amistad
-        viewModel.checkFriendshipStatus(userId)
-
         return MaterialAlertDialogBuilder(requireContext())
             .setView(binding.root)
             .create()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Ahora sí podemos observar con this como LifecycleOwner
+        setupObservers()
+        // Cargar estado de amistad
+        viewModel.checkFriendshipStatus(userId)
     }
 
     private fun setupUI() {
@@ -75,15 +78,16 @@ class UserActionDialog : DialogFragment() {
     }
 
     private fun setupObservers() {
-        viewModel.friendshipStatus.observe(viewLifecycleOwner) { status ->
+        // Usar this como LifecycleOwner (el DialogFragment)
+        viewModel.friendshipStatus.observe(this) { status ->
             updateUIForStatus(status)
         }
 
-        viewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->
+        viewModel.isLoading.observe(this) { isLoading ->
             binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
         }
 
-        viewModel.error.observe(viewLifecycleOwner) { error ->
+        viewModel.error.observe(this) { error ->
             if (error != null && error.isNotEmpty()) {
                 binding.textViewError.text = error
                 binding.textViewError.visibility = View.VISIBLE
@@ -92,7 +96,7 @@ class UserActionDialog : DialogFragment() {
             }
         }
 
-        viewModel.successMessage.observe(viewLifecycleOwner) { message ->
+        viewModel.successMessage.observe(this) { message ->
             if (message != null && message.isNotEmpty()) {
                 android.widget.Toast.makeText(requireContext(), message, android.widget.Toast.LENGTH_SHORT).show()
                 viewModel.clearSuccessMessage()

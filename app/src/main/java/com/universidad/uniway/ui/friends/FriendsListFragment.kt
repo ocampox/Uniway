@@ -22,7 +22,7 @@ class FriendsListFragment : Fragment() {
     private var _binding: FragmentFriendsListBinding? = null
     private val binding get() = _binding!!
 
-    // Shared ViewModel con el parent fragment
+    // Shared ViewModel con el parent fragment usando requireParentFragment()
     private val viewModel: FriendsViewModel by activityViewModels()
 
     private lateinit var friendAdapter: FriendAdapter

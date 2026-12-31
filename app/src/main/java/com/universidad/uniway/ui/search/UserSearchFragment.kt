@@ -5,9 +5,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import androidx.core.os.bundleOf
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
 import com.google.android.material.snackbar.Snackbar
 import com.universidad.uniway.R
 import com.universidad.uniway.data.model.FriendshipStatus
@@ -200,8 +202,18 @@ class UserSearchFragment : Fragment() {
                 viewModel.acceptFriendRequest(user)
             }
             FriendshipStatus.FRIENDS -> {
-                // TODO: Abrir conversación
-                Snackbar.make(binding.root, "Abrir chat con ${user.fullName}", Snackbar.LENGTH_SHORT).show()
+                // Navegar a la conversación
+                try {
+                    findNavController().navigate(
+                        R.id.nav_conversation,
+                        bundleOf(
+                            "friendId" to user.id,
+                            "friendName" to user.fullName
+                        )
+                    )
+                } catch (e: Exception) {
+                    Snackbar.make(binding.root, "Error al abrir chat: ${e.message}", Snackbar.LENGTH_SHORT).show()
+                }
             }
             else -> {
                 // No hacer nada para otros estados

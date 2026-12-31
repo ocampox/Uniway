@@ -19,7 +19,10 @@ import com.universidad.uniway.databinding.FragmentConversationBinding
 import com.universidad.uniway.util.HapticFeedbackHelper
 import com.universidad.uniway.util.PrefetchingLinearLayoutManager
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -35,8 +38,10 @@ class ConversationFragment : Fragment() {
     private lateinit var viewModel: ConversationViewModel
     private lateinit var messageAdapter: MessageAdapter
     
-    // ID del usuario actual
-    private val currentUserId = "current_user_id" // TODO: Obtener del SessionManager
+    // ID del usuario actual - obtener desde TokenManager
+    private val currentUserId: String by lazy {
+        com.universidad.uniway.network.TokenManager(requireContext()).getUserId().orEmpty()
+    }
     
     // Control de scroll
     private var isNearBottom = true
@@ -44,7 +49,7 @@ class ConversationFragment : Fragment() {
     
     // Control de typing
     private var typingJob: Job? = null
-    private val scope = MainScope()
+    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     
     // Arguments
     private lateinit var friendId: String
@@ -383,6 +388,7 @@ class ConversationFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         typingJob?.cancel()
+        scope.cancel() // Cancelar todas las coroutines
         _binding = null
     }
 }

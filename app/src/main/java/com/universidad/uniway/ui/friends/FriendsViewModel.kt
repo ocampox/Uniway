@@ -23,9 +23,18 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
         private const val TAG = "FriendsViewModel"
     }
 
-    // Repository
-    private val friendRepository: FriendRepository
     private val tokenManager = TokenManager(application)
+
+    // Repository - lazy initialization para evitar crashes
+    private val friendRepository: FriendRepository by lazy {
+        val token = tokenManager.getToken().orEmpty()
+        val currentUserId = tokenManager.getUserId().orEmpty()
+        FriendRepository(
+            apiService = ApiClient.apiService,
+            token = token,
+            currentUserId = currentUserId
+        )
+    }
 
     // LiveData para amigos
     private val _friends = MutableLiveData<List<Friend>>()
@@ -64,19 +73,17 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
 
     // Query de búsqueda (Requirement 3.5)
     private var currentSearchQuery: String = ""
+    private var isInitialized = false
 
-    init {
-        val token = tokenManager.getToken().orEmpty()
-        val currentUserId = tokenManager.getUserId().orEmpty()
-        friendRepository = FriendRepository(
-            apiService = ApiClient.apiService,
-            token = token,
-            currentUserId = currentUserId
-        )
-
-        // Cargar datos iniciales
-        loadFriends()
-        loadFriendRequests()
+    /**
+     * Inicializa los datos. Llamar desde onViewCreated del Fragment.
+     */
+    fun initialize() {
+        if (!isInitialized) {
+            isInitialized = true
+            loadFriends()
+            loadFriendRequests()
+        }
     }
 
     /**
@@ -276,7 +283,6 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
     fun checkFriendshipStatus(userId: String) {
         viewModelScope.launch {
             _isLoading.value = true
-            _error.value = ""
 
             val result = friendRepository.getFriendshipStatus(userId)
             result.onSuccess { status ->
@@ -298,7 +304,6 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
     fun sendFriendRequest(userId: String) {
         viewModelScope.launch {
             _isLoading.value = true
-            _error.value = ""
 
             val result = friendRepository.sendFriendRequest(userId)
             result.onSuccess {
@@ -319,7 +324,6 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
     fun removeFriend(friendId: String) {
         viewModelScope.launch {
             _isLoading.value = true
-            _error.value = ""
 
             val result = friendRepository.removeFriend(friendId)
             result.onSuccess {
