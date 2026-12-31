@@ -124,6 +124,6 @@ UniWay/
 
 ## 📄 Licencia y Autores
 
-- **Autores:** Alejandro Ocampo y Juan David Pérez
+- **Autores:** Alejandro Ocampo Narváez
 - **Institución:** Institución Universitaria Pascual Bravo
 - **Licencia:** Distribuido bajo la licencia [MIT](LICENSE).
