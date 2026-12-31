@@ -141,9 +141,14 @@ public class UserService {
             );
         }
         
-        // Excluir al usuario actual de los resultados
+        // Excluir al usuario actual de los resultados (Requirement 4.7)
         if (currentUserId != null) {
             results.removeIf(user -> user.getId().equals(currentUserId));
+        }
+        
+        // Limitar a máximo 50 resultados (Requirement 4.8)
+        if (results.size() > 50) {
+            results = results.subList(0, 50);
         }
         
         System.out.println("Usuarios encontrados: " + results.size());

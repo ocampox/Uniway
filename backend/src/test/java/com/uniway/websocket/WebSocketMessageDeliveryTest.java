@@ -60,14 +60,17 @@ public class WebSocketMessageDeliveryTest {
     @BeforeEach
     void setUp() {
         stompClient = new WebSocketStompClient(new StandardWebSocketClient());
-        stompClient.setMessageConverter(new MappingJackson2MessageConverter());
+        MappingJackson2MessageConverter converter = new MappingJackson2MessageConverter();
+        converter.setObjectMapper(objectMapper);
+        stompClient.setMessageConverter(converter);
         
         wsUrl = String.format("ws://localhost:%d/ws", port);
         
         // Create sender user
+        String senderUid = UUID.randomUUID().toString();
         sender = new User();
-        sender.setId(UUID.randomUUID().toString());
-        sender.setEmail("sender@uniandes.edu.co");
+        sender.setId(senderUid);
+        sender.setEmail("sender." + senderUid + "@uniandes.edu.co");
         sender.setPasswordHash(passwordEncoder.encode("password123"));
         sender.setFullName("Sender User");
         sender.setRole(com.uniway.entity.UserRole.STUDENT);
@@ -75,9 +78,10 @@ public class WebSocketMessageDeliveryTest {
         sender = userRepository.save(sender);
         
         // Create receiver user
+        String receiverUid = UUID.randomUUID().toString();
         receiver = new User();
-        receiver.setId(UUID.randomUUID().toString());
-        receiver.setEmail("receiver@uniandes.edu.co");
+        receiver.setId(receiverUid);
+        receiver.setEmail("receiver." + receiverUid + "@uniandes.edu.co");
         receiver.setPasswordHash(passwordEncoder.encode("password123"));
         receiver.setFullName("Receiver User");
         receiver.setRole(com.uniway.entity.UserRole.STUDENT);
@@ -160,9 +164,10 @@ public class WebSocketMessageDeliveryTest {
     @Test
     void testSendMessageToNonFriendIsRejected() throws Exception {
         // Given: Create a third user who is not a friend
+        String strangerUid = UUID.randomUUID().toString();
         User stranger = new User();
-        stranger.setId(UUID.randomUUID().toString());
-        stranger.setEmail("stranger@uniandes.edu.co");
+        stranger.setId(strangerUid);
+        stranger.setEmail("stranger." + strangerUid + "@uniandes.edu.co");
         stranger.setPasswordHash(passwordEncoder.encode("password123"));
         stranger.setFullName("Stranger User");
         stranger.setRole(com.uniway.entity.UserRole.STUDENT);

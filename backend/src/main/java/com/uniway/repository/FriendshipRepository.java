@@ -121,7 +121,7 @@ public interface FriendshipRepository extends JpaRepository<Friendship, String> 
      * @param userId1 ID del primer usuario
      * @param userId2 ID del segundo usuario
      */
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("DELETE FROM Friendship f WHERE " +
            "(f.userId1 = :userId1 AND f.userId2 = :userId2) OR " +
            "(f.userId1 = :userId2 AND f.userId2 = :userId1)")
@@ -134,7 +134,7 @@ public interface FriendshipRepository extends JpaRepository<Friendship, String> 
      * 
      * @param userId ID del usuario cuyas amistades eliminar
      */
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("DELETE FROM Friendship f WHERE f.userId1 = :userId OR f.userId2 = :userId")
     void deleteAllByUserId(@Param("userId") String userId);
     

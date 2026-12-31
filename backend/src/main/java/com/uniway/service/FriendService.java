@@ -5,14 +5,19 @@ import com.uniway.entity.FriendRequest;
 import com.uniway.entity.Friendship;
 import com.uniway.entity.RequestStatus;
 import com.uniway.entity.User;
+import com.uniway.entity.UserOnlineStatus;
+import com.uniway.repository.ChatMessageRepository;
 import com.uniway.repository.FriendRequestRepository;
 import com.uniway.repository.FriendshipRepository;
+import com.uniway.repository.UserOnlineStatusRepository;
 import com.uniway.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -45,6 +50,17 @@ public class FriendService {
     
     @Autowired
     private UserRepository userRepository;
+    
+    @Autowired(required = false)
+    private UserOnlineStatusRepository userOnlineStatusRepository;
+    
+    @Autowired(required = false)
+    private ChatMessageRepository chatMessageRepository;
+    
+    @Autowired(required = false)
+    private OnlineStatusService onlineStatusService;
+    
+    private static final int REQUEST_EXPIRATION_DAYS = 30;
     
     // ==================== ENVÍO DE SOLICITUDES ====================
     
@@ -81,11 +97,17 @@ public class FriendService {
             throw new RuntimeException("No puedes enviarte una solicitud de amistad a ti mismo");
         }
         
-        // Validación 3: Verificar que no existe solicitud pendiente (Requirement 1.5)
+        // Validación 3: Verificar que no existe solicitud pendiente vigente (Requirement 1.5, 2.7)
         Optional<FriendRequest> existingRequest = 
             friendRequestRepository.findPendingRequestBetweenUsers(senderId, receiverId, RequestStatus.PENDING);
         if (existingRequest.isPresent()) {
-            throw new RuntimeException("Ya existe una solicitud de amistad pendiente entre estos usuarios");
+            FriendRequest pending = existingRequest.get();
+            if (isExpired(pending)) {
+                pending.setStatus(RequestStatus.EXPIRED);
+                friendRequestRepository.save(pending);
+            } else {
+                throw new RuntimeException("Ya existe una solicitud de amistad pendiente entre estos usuarios");
+            }
         }
         
         // Validación 4: Verificar que no son amigos ya (Requirement 1.4)
@@ -94,12 +116,20 @@ public class FriendService {
             throw new RuntimeException("Ya eres amigo de este usuario");
         }
         
-        // Crear la solicitud de amistad
-        FriendRequest friendRequest = new FriendRequest();
-        friendRequest.setId(UUID.randomUUID().toString());
-        friendRequest.setSenderId(senderId);
-        friendRequest.setReceiverId(receiverId);
+        // Reutilizar registro previo (REJECTED/EXPIRED) si existe para respetar UNIQUE(sender_id, receiver_id)
+        FriendRequest friendRequest = friendRequestRepository
+            .findBySenderIdAndReceiverId(senderId, receiverId)
+            .orElseGet(() -> {
+                FriendRequest req = new FriendRequest();
+                req.setId(UUID.randomUUID().toString());
+                req.setSenderId(senderId);
+                req.setReceiverId(receiverId);
+                return req;
+            });
         friendRequest.setStatus(RequestStatus.PENDING);
+        friendRequest.setIsIgnored(false);
+        friendRequest.setCreatedAt(LocalDateTime.now());
+        friendRequest.setUpdatedAt(LocalDateTime.now());
         
         FriendRequest savedRequest = friendRequestRepository.save(friendRequest);
         System.out.println("Solicitud de amistad creada con ID: " + savedRequest.getId());
@@ -192,6 +222,29 @@ public class FriendService {
         return convertToResponseDto(friendRequest);
     }
     
+    /**
+     * Ignora/oculta una solicitud de amistad manteniéndola en estado PENDING (Requirement 2.5)
+     */
+    public FriendRequestResponseDto ignoreFriendRequest(String requestId, String userId) {
+        Optional<FriendRequest> requestOpt =
+            friendRequestRepository.findByIdAndReceiverId(requestId, userId);
+        if (!requestOpt.isPresent()) {
+            throw new RuntimeException("Solicitud de amistad no encontrada o no tienes permiso para ignorarla");
+        }
+        FriendRequest friendRequest = requestOpt.get();
+        if (!friendRequest.isPending()) {
+            throw new RuntimeException("Esta solicitud ya fue procesada anteriormente");
+        }
+        friendRequest.setIsIgnored(true);
+        friendRequestRepository.save(friendRequest);
+        return convertToResponseDto(friendRequest);
+    }
+    
+    private boolean isExpired(FriendRequest request) {
+        return request.getCreatedAt() != null &&
+               request.getCreatedAt().isBefore(LocalDateTime.now().minusDays(REQUEST_EXPIRATION_DAYS));
+    }
+    
     // ==================== CONSULTAS DE SOLICITUDES ====================
     
     /**
@@ -203,27 +256,38 @@ public class FriendService {
      * Requirements: 2.2, 2.6
      */
     public List<FriendRequestResponseDto> getPendingRequests(String userId) {
-        System.out.println("=== DEBUG: getPendingRequests ===");
-        System.out.println("User ID: " + userId);
-        
         List<FriendRequest> requests = friendRequestRepository
             .findByReceiverIdAndStatusOrderByCreatedAtDesc(userId, RequestStatus.PENDING);
         
-        System.out.println("Solicitudes pendientes encontradas: " + requests.size());
+        List<FriendRequest> visibleRequests = new ArrayList<>();
+        for (FriendRequest request : requests) {
+            if (isExpired(request)) {
+                request.setStatus(RequestStatus.EXPIRED);
+                friendRequestRepository.save(request);
+                continue;
+            }
+            if (!Boolean.TRUE.equals(request.getIsIgnored())) {
+                visibleRequests.add(request);
+            }
+        }
         
-        return requests.stream()
+        return visibleRequests.stream()
             .map(this::convertToResponseDto)
             .collect(Collectors.toList());
     }
     
     /**
-     * Cuenta el número de solicitudes pendientes recibidas por el usuario
-     * 
-     * @param userId ID del usuario
-     * @return Número de solicitudes pendientes
+     * Cuenta el número de solicitudes pendientes visibles recibidas por el usuario
      */
     public long countPendingRequests(String userId) {
-        return friendRequestRepository.countByReceiverIdAndStatus(userId, RequestStatus.PENDING);
+        List<FriendRequest> requests = friendRequestRepository
+            .findByReceiverIdAndStatusOrderByCreatedAtDesc(userId, RequestStatus.PENDING);
+        if (requests == null || requests.isEmpty()) {
+            return friendRequestRepository.countByReceiverIdAndStatus(userId, RequestStatus.PENDING);
+        }
+        return requests.stream()
+            .filter(r -> !isExpired(r) && !Boolean.TRUE.equals(r.getIsIgnored()))
+            .count();
     }
     
     // ==================== CONSULTAS DE AMIGOS ====================
@@ -268,7 +332,89 @@ public class FriendService {
             }
         }
         
+        friendDtos.sort(Comparator.comparing(
+            u -> u.getFullName() != null ? u.getFullName().toLowerCase() : ""
+        ));
         return friendDtos;
+    }
+    
+    /**
+     * Obtiene la lista enriquecida de amigos (FriendDto) ordenada alfabéticamente (Req 3.1, 3.2)
+     */
+    public List<FriendDto> getFriendDtos(String userId) {
+        List<Friendship> friendships = friendshipRepository.findByUserIdWithUsers(userId);
+        List<FriendDto> result = new ArrayList<>();
+        
+        for (Friendship friendship : friendships) {
+            String friendId = friendship.getOtherUserId(userId);
+            if (friendId == null) continue;
+            
+            User friend = null;
+            if (friendship.getUser1() != null && friendId.equals(friendship.getUser1().getId())) {
+                friend = friendship.getUser1();
+            } else if (friendship.getUser2() != null && friendId.equals(friendship.getUser2().getId())) {
+                friend = friendship.getUser2();
+            }
+            if (friend == null) {
+                friend = userRepository.findById(friendId).orElse(null);
+            }
+            if (friend == null) continue;
+            
+            result.add(buildFriendDto(userId, friend, friendship.getCreatedAt()));
+        }
+        
+        result.sort(Comparator.comparing(
+            f -> f.getFullName() != null ? f.getFullName().toLowerCase() : ""
+        ));
+        return result;
+    }
+    
+    public FriendDto getFriendDto(String currentUserId, String friendId) {
+        User friend = userRepository.findById(friendId)
+            .orElseThrow(() -> new RuntimeException("Usuario no encontrado: " + friendId));
+        LocalDateTime friendsSince = friendshipRepository.findByUserPair(currentUserId, friendId)
+            .map(Friendship::getCreatedAt)
+            .orElse(LocalDateTime.now());
+        return buildFriendDto(currentUserId, friend, friendsSince);
+    }
+    
+    private FriendDto buildFriendDto(String currentUserId, User friend, LocalDateTime friendsSince) {
+        boolean isOnline = false;
+        LocalDateTime lastSeen = null;
+        boolean hidden = false;
+        
+        if (userOnlineStatusRepository != null) {
+            Optional<UserOnlineStatus> statusOpt = userOnlineStatusRepository.findByUserId(friend.getId());
+            if (statusOpt.isPresent()) {
+                UserOnlineStatus status = statusOpt.get();
+                hidden = Boolean.TRUE.equals(status.getHideOnlineStatus());
+                if (!hidden) {
+                    isOnline = Boolean.TRUE.equals(status.getIsOnline());
+                    lastSeen = status.getLastSeen();
+                }
+            }
+        }
+        if (!hidden && onlineStatusService != null && onlineStatusService.isUserOnline(friend.getId())) {
+            isOnline = true;
+            lastSeen = onlineStatusService.getLastSeen(friend.getId());
+        }
+        
+        int unreadCount = 0;
+        if (chatMessageRepository != null) {
+            unreadCount = (int) chatMessageRepository.countUnreadMessages(currentUserId, friend.getId());
+        }
+        
+        return new FriendDto(
+            friend.getId(),
+            friend.getFullName(),
+            friend.getEmail(),
+            friend.getProfileImageUrl(),
+            friend.getProgram(),
+            friendsSince != null ? friendsSince : LocalDateTime.now(),
+            isOnline,
+            lastSeen,
+            unreadCount
+        );
     }
     
     /**
@@ -351,6 +497,11 @@ public class FriendService {
         
         if (requestOpt.isPresent()) {
             FriendRequest request = requestOpt.get();
+            if (isExpired(request)) {
+                request.setStatus(RequestStatus.EXPIRED);
+                friendRequestRepository.save(request);
+                return new FriendshipStatusDto("NONE", null, targetUserId);
+            }
             
             // Verificar quién envió la solicitud
             if (request.getSenderId().equals(currentUserId)) {
@@ -414,7 +565,15 @@ public class FriendService {
             user.getId(),
             user.getEmail(),
             user.getRole(),
-            user.getFullName()
+            user.getFullName(),
+            user.getStudentId(),
+            user.getProgram(),
+            user.getProfileImageUrl(),
+            user.getPhone(),
+            user.getAddress(),
+            user.getIsActive(),
+            user.getCreatedAt(),
+            user.getUpdatedAt()
         );
     }
 }

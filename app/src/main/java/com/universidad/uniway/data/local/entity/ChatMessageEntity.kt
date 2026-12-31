@@ -80,9 +80,8 @@ data class ChatMessageEntity(
                 receiverName = message.receiverName,
                 receiverProfileUrl = message.receiverProfileUrl,
                 content = message.content,
-                sentAt = java.time.ZoneId.systemDefault().rules
-                    .getOffset(java.time.Instant.now()).totalSeconds * 1000 + 
-                    message.sentAt.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(),
+                sentAt = message.sentAt.atZone(java.time.ZoneId.systemDefault())
+                    .toInstant().toEpochMilli(),
                 deliveredAt = message.deliveredAt?.atZone(java.time.ZoneId.systemDefault())
                     ?.toInstant()?.toEpochMilli(),
                 readAt = message.readAt?.atZone(java.time.ZoneId.systemDefault())

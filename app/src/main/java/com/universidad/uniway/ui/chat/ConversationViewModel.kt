@@ -11,6 +11,7 @@ import com.universidad.uniway.data.local.AppDatabase
 import com.universidad.uniway.data.model.ChatMessage
 import com.universidad.uniway.data.repository.ChatRepository
 import com.universidad.uniway.network.ApiClient
+import com.universidad.uniway.network.TokenManager
 import com.universidad.uniway.network.websocket.MessageListener
 import com.universidad.uniway.network.websocket.TypingListener
 import com.universidad.uniway.network.websocket.WebSocketManager
@@ -70,16 +71,24 @@ class ConversationViewModel(
     private var typingTimeoutJob: Job? = null
     private var localUserIsTyping = false
     
-    // ID del usuario actual
-    private val currentUserId = "current_user_id" // TODO: Obtener del SessionManager
+    // Listeners registrados para limpiarlos en onCleared()
+    private lateinit var messageListener: MessageListener
+    private lateinit var typingListener: TypingListener
+    
+    // ID del usuario actual desde TokenManager
+    private val currentUserId: String
     
     init {
-        // Obtener token (en producción vendría del SessionManager)
-        val token = "dummy_token" // TODO: Obtener del SessionManager
+        val tokenManager = TokenManager(application)
+        val token = tokenManager.getToken().orEmpty()
+        currentUserId = tokenManager.getUserId().orEmpty()
         
-        // Inicializar repositorio
+        // Inicializar repositorio con instancia compartida de WebSocketManager
         val database = AppDatabase.getInstance(application)
-        webSocketManager = WebSocketManager(token = token, userId = currentUserId)
+        webSocketManager = WebSocketManager.getInstance(token = token, userId = currentUserId)
+        if (!webSocketManager.isConnected() && !webSocketManager.isConnecting()) {
+            webSocketManager.connect()
+        }
         chatRepository = ChatRepository(
             apiService = ApiClient.apiService,
             chatDao = database.chatDao(),
@@ -112,34 +121,28 @@ class ConversationViewModel(
      * Requirements: 6.5, 8.2
      */
     private fun setupWebSocketListeners() {
-        // Listener para mensajes entrantes
-        webSocketManager.addMessageListener(object : MessageListener {
+        messageListener = object : MessageListener {
             override fun onMessageReceived(message: ChatMessage) {
                 if (message.senderId == friendId) {
                     Log.d(TAG, "New message received from $friendName")
-                    // El repository automáticamente actualiza la base de datos
-                    // y el Flow emitirá el nuevo mensaje
                     _scrollToBottom.postValue(true)
-                    
-                    // Marcar como leído inmediatamente
                     markMessagesAsRead()
                 }
             }
-        })
+        }
+        webSocketManager.addMessageListener(messageListener)
         
-        // Listener para typing events
-        webSocketManager.addTypingListener(object : TypingListener {
+        typingListener = object : TypingListener {
             override fun onTypingEvent(event: com.universidad.uniway.data.model.TypingEvent) {
                 if (event.userId == friendId) {
                     _friendIsTyping.postValue(event.isTyping)
-                    
-                    // Auto-ocultar después de timeout (Requirement 8.3)
                     if (event.isTyping) {
                         scheduleTypingTimeout()
                     }
                 }
             }
-        })
+        }
+        webSocketManager.addTypingListener(typingListener)
     }
     
     /**
@@ -310,11 +313,12 @@ class ConversationViewModel(
     
     override fun onCleared() {
         super.onCleared()
-        // Enviar evento "dejó de escribir" si estaba escribiendo
         if (localUserIsTyping) {
             sendTypingEvent(false)
         }
         typingTimeoutJob?.cancel()
+        webSocketManager.removeMessageListener(messageListener)
+        webSocketManager.removeTypingListener(typingListener)
         chatRepository.cleanup()
     }
 }

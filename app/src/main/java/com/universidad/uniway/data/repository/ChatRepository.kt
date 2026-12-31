@@ -9,20 +9,31 @@ import com.universidad.uniway.data.model.Conversation
 import com.universidad.uniway.data.model.MessageStatus
 import com.universidad.uniway.data.model.TypingEvent
 import com.universidad.uniway.network.ApiService
-import com.universidad.uniway.network.dto.MarkAsReadDto
+import com.universidad.uniway.network.dto.SendMessageDto
+import com.universidad.uniway.network.websocket.ConnectionListener
 import com.universidad.uniway.network.websocket.MessageListener
+import com.universidad.uniway.network.websocket.OnlineStatusListener
 import com.universidad.uniway.network.websocket.TypingListener
 import com.universidad.uniway.network.websocket.WebSocketManager
-import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.util.UUID
 
 /**
  * Repositorio para gestionar mensajes de chat y conversaciones.
- * Integra API REST, WebSocket en tiempo real y caché local con Room.
- * 
- * Requirements: 6.1, 6.2, 6.3, 6.5, 7.1, 7.2, 10.6
+ * Integra API REST, WebSocket en tiempo real y caché local Room sin bucles de emisión.
  */
 class ChatRepository(
     private val apiService: ApiService,
@@ -34,156 +45,178 @@ class ChatRepository(
     companion object {
         private const val TAG = "ChatRepository"
         private const val DEFAULT_PAGE_SIZE = 50
+        private const val MAX_CACHED_MESSAGES_PER_CONVERSATION = 200
         private const val CACHE_EXPIRY_DAYS = 30L
     }
-    
-    // Scope para coroutines
+
     private val repositoryScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    
-    // Listeners de WebSocket
+    private val authHeader get() = "Bearer $token"
+    private val userIdHeader get() = currentUserId.takeIf { it.isNotBlank() }
+
     private val messageListener = object : MessageListener {
         override fun onMessageReceived(message: ChatMessage) {
             handleIncomingMessage(message)
         }
     }
-    
+
     private val typingListener = object : TypingListener {
         override fun onTypingEvent(event: TypingEvent) {
             handleTypingEvent(event)
         }
     }
-    
+
+    private val onlineStatusListener = object : OnlineStatusListener {
+        override fun onOnlineStatusChanged(userId: String, isOnline: Boolean, lastSeen: LocalDateTime?) {
+            repositoryScope.launch {
+                try {
+                    val lastSeenMillis = lastSeen?.atZone(ZoneId.systemDefault())?.toInstant()?.toEpochMilli()
+                    chatDao.updateOnlineStatus(userId, isOnline, lastSeenMillis)
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error updating online status in Room", e)
+                }
+            }
+        }
+    }
+
+    private val connectionListener = object : ConnectionListener {
+        override fun onConnected() {
+            // Sincronizar conversaciones perdidas tras reconexión (Requirement 11.4)
+            repositoryScope.launch {
+                refreshConversations()
+            }
+        }
+
+        override fun onDisconnected() {}
+        override fun onError(error: Throwable) {}
+    }
+
     init {
-        // Registrar listeners de WebSocket
         webSocketManager.addMessageListener(messageListener)
         webSocketManager.addTypingListener(typingListener)
+        webSocketManager.addOnlineStatusListener(onlineStatusListener)
+        webSocketManager.addConnectionListener(connectionListener)
     }
-    
+
     // ========================================================================
     // CONVERSACIONES
     // ========================================================================
-    
+
     /**
-     * Obtiene todas las conversaciones del usuario.
-     * Primero intenta desde la caché local, luego sincroniza con el servidor.
-     * Requirements: 7.1, 7.2, 10.6
+     * Observa las conversaciones desde Room y dispara una única sincronización inicial
+     * con el servidor (sin re-disparar HTTP en cada emisión de Room).
      */
     fun getConversations(): Flow<Result<List<Conversation>>> = flow {
-        // 1. Emitir datos de caché local primero (offline-first)
-        chatDao.getAllConversations()
-            .map { entities -> entities.map { it.toModel() } }
-            .collect { cachedConversations ->
-                emit(Result.success(cachedConversations))
-                
-                // 2. Sincronizar con el servidor en segundo plano
-                try {
-                    val response = apiService.getConversations("Bearer $token")
-                    
-                    if (response.isSuccessful && response.body() != null) {
-                        val serverConversations = response.body()!!.conversations
-                            .map { it.toModel() }
-                        
-                        // 3. Actualizar caché local
-                        val entities = serverConversations.map { 
-                            ConversationEntity.fromModel(it) 
-                        }
-                        chatDao.insertConversations(entities)
-                        
-                        Log.d(TAG, "Synced ${serverConversations.size} conversations from server")
-                        
-                        // 4. Emitir datos actualizados
-                        emit(Result.success(serverConversations))
-                    }
-                } catch (e: Exception) {
-                    Log.e(TAG, "Error syncing conversations", e)
-                    // No emitimos error si ya tenemos datos en caché
-                    if (cachedConversations.isEmpty()) {
-                        emit(Result.failure(e))
-                    }
-                }
+        val initialCache = runCatching {
+            chatDao.getAllConversations().first().map { it.toModel() }
+        }.getOrDefault(emptyList())
+
+        if (initialCache.isNotEmpty()) {
+            emit(Result.success(initialCache))
+        }
+
+        val syncResult = refreshConversations()
+        if (syncResult.isFailure && initialCache.isEmpty()) {
+            emit(Result.failure(syncResult.exceptionOrNull() ?: Exception("Error al sincronizar conversaciones")))
+        }
+
+        emitAll(
+            chatDao.getAllConversations().map { entities ->
+                Result.success(entities.map { it.toModel() })
             }
+        )
     }.flowOn(Dispatchers.IO)
-    
-    /**
-     * Obtiene una conversación específica con un amigo.
-     * Requirements: 7.1
-     */
+
+    suspend fun refreshConversations(): Result<List<Conversation>> {
+        return withContext(Dispatchers.IO) {
+            try {
+                if (currentUserId.isBlank() && token.isBlank()) {
+                    return@withContext Result.success(emptyList())
+                }
+                val response = apiService.getConversations(authHeader, userIdHeader)
+                if (response.isSuccessful && response.body() != null) {
+                    val serverConversations = response.body()!!.conversations.map { it.toModel() }
+                    val entities = serverConversations.map { ConversationEntity.fromModel(it) }
+                    chatDao.insertConversations(entities)
+                    Result.success(serverConversations)
+                } else {
+                    Result.failure(Exception("Error al obtener conversaciones (${response.code()})"))
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Error syncing conversations", e)
+                Result.failure(e)
+            }
+        }
+    }
+
     fun getConversation(friendId: String): Flow<Conversation?> {
         return chatDao.getConversationFlow(friendId)
             .map { it?.toModel() }
             .flowOn(Dispatchers.IO)
     }
-    
-    /**
-     * Obtiene el contador total de conversaciones con mensajes no leídos.
-     * Requirements: 7.3
-     */
+
     suspend fun getUnreadConversationsCount(): Result<Int> {
         return withContext(Dispatchers.IO) {
             try {
-                val count = chatDao.getConversationsWithUnreadCount()
-                Result.success(count)
+                Result.success(chatDao.getConversationsWithUnreadCount())
             } catch (e: Exception) {
-                Log.e(TAG, "Error getting unread conversations count", e)
                 Result.failure(e)
             }
         }
     }
-    
+
     // ========================================================================
     // MENSAJES - LECTURA
     // ========================================================================
-    
-    /**
-     * Obtiene todos los mensajes de una conversación.
-     * Combina caché local con sincronización de servidor.
-     * Requirements: 6.2, 10.6
-     */
+
     fun getMessages(friendId: String): Flow<Result<List<ChatMessage>>> = flow {
-        // 1. Emitir datos de caché local primero
-        chatDao.getConversationMessages(currentUserId, friendId)
-            .map { entities -> entities.map { it.toModel() } }
-            .collect { cachedMessages ->
-                emit(Result.success(cachedMessages))
-                
-                // 2. Sincronizar con el servidor
-                try {
-                    val response = apiService.getChatMessages(
-                        "Bearer $token",
-                        friendId,
-                        page = 0,
-                        size = DEFAULT_PAGE_SIZE
-                    )
-                    
-                    if (response.isSuccessful && response.body() != null) {
-                        val serverMessages = response.body()!!.messages
-                            .map { it.toModel(currentUserId) }
-                        
-                        // 3. Guardar en caché local
-                        val entities = serverMessages.map { 
-                            ChatMessageEntity.fromModel(it) 
-                        }
-                        chatDao.insertMessages(entities)
-                        
-                        Log.d(TAG, "Synced ${serverMessages.size} messages with $friendId")
-                        
-                        // 4. Emitir datos actualizados
-                        emit(Result.success(serverMessages))
-                    }
-                } catch (e: Exception) {
-                    Log.e(TAG, "Error syncing messages", e)
-                    // No emitimos error si ya tenemos datos en caché
-                    if (cachedMessages.isEmpty()) {
-                        emit(Result.failure(e))
-                    }
-                }
+        val initialCache = runCatching {
+            chatDao.getConversationMessages(currentUserId, friendId).first().map { it.toModel() }
+        }.getOrDefault(emptyList())
+
+        if (initialCache.isNotEmpty()) {
+            emit(Result.success(initialCache))
+        }
+
+        val syncResult = syncLatestMessages(friendId)
+        if (syncResult.isFailure && initialCache.isEmpty()) {
+            emit(Result.failure(syncResult.exceptionOrNull() ?: Exception("Error al sincronizar mensajes")))
+        }
+
+        emitAll(
+            chatDao.getConversationMessages(currentUserId, friendId).map { entities ->
+                Result.success(entities.map { it.toModel() })
             }
+        )
     }.flowOn(Dispatchers.IO)
-    
-    /**
-     * Carga más mensajes antiguos (paginación).
-     * Requirements: 6.2
-     */
+
+    suspend fun syncLatestMessages(friendId: String): Result<List<ChatMessage>> {
+        return withContext(Dispatchers.IO) {
+            try {
+                if (currentUserId.isBlank() && token.isBlank()) {
+                    return@withContext Result.success(emptyList())
+                }
+                val response = apiService.getChatMessages(
+                    token = authHeader,
+                    friendId = friendId,
+                    page = 0,
+                    size = DEFAULT_PAGE_SIZE,
+                    currentUserId = userIdHeader
+                )
+                if (response.isSuccessful && response.body() != null) {
+                    val serverMessages = response.body()!!.messages.map { it.toModel(currentUserId) }
+                    chatDao.insertMessages(serverMessages.map { ChatMessageEntity.fromModel(it) })
+                    chatDao.pruneConversationCache(currentUserId, friendId, MAX_CACHED_MESSAGES_PER_CONVERSATION)
+                    Result.success(serverMessages)
+                } else {
+                    Result.failure(Exception("Error al cargar mensajes (${response.code()})"))
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Error syncing messages", e)
+                Result.failure(e)
+            }
+        }
+    }
+
     suspend fun loadMoreMessages(
         friendId: String,
         page: Int,
@@ -192,26 +225,18 @@ class ChatRepository(
         return withContext(Dispatchers.IO) {
             try {
                 val response = apiService.getChatMessages(
-                    "Bearer $token",
-                    friendId,
+                    token = authHeader,
+                    friendId = friendId,
                     page = page,
-                    size = pageSize
+                    size = pageSize,
+                    currentUserId = userIdHeader
                 )
-                
                 if (response.isSuccessful && response.body() != null) {
-                    val messages = response.body()!!.messages
-                        .map { it.toModel(currentUserId) }
-                    
-                    // Guardar en caché local
-                    val entities = messages.map { ChatMessageEntity.fromModel(it) }
-                    chatDao.insertMessages(entities)
-                    
-                    Log.d(TAG, "Loaded page $page of messages (${messages.size} messages)")
+                    val messages = response.body()!!.messages.map { it.toModel(currentUserId) }
+                    chatDao.insertMessages(messages.map { ChatMessageEntity.fromModel(it) })
                     Result.success(messages)
                 } else {
-                    val error = "Error loading messages: ${response.code()}"
-                    Log.e(TAG, error)
-                    Result.failure(Exception(error))
+                    Result.failure(Exception("Error loading messages: ${response.code()}"))
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Exception loading messages", e)
@@ -219,179 +244,124 @@ class ChatRepository(
             }
         }
     }
-    
-    /**
-     * Obtiene el contador de mensajes no leídos de un amigo específico.
-     * Requirements: 7.3, 10.2
-     */
+
     suspend fun getUnreadCount(friendId: String): Result<Int> {
         return withContext(Dispatchers.IO) {
             try {
-                val count = chatDao.getUnreadCountFrom(currentUserId, friendId)
-                Result.success(count)
+                Result.success(chatDao.getUnreadCountFrom(currentUserId, friendId))
             } catch (e: Exception) {
-                Log.e(TAG, "Error getting unread count", e)
                 Result.failure(e)
             }
         }
     }
-    
+
     // ========================================================================
     // MENSAJES - ENVÍO
     // ========================================================================
-    
-    /**
-     * Envía un mensaje a través de WebSocket con soporte offline.
-     * Requirements: 6.1, 6.3, 10.6
-     */
-    suspend fun sendMessage(friendId: String, content: String): Result<ChatMessage> {
+
+    suspend fun sendMessage(
+        friendId: String,
+        content: String,
+        existingTempId: String? = null
+    ): Result<ChatMessage> {
         return withContext(Dispatchers.IO) {
-            try {
-                // Validar contenido
-                if (content.isBlank() || content.length > 1000) {
-                    return@withContext Result.failure(
-                        IllegalArgumentException("Contenido de mensaje inválido")
-                    )
-                }
-                
-                // Crear mensaje temporal con UUID
-                val tempId = UUID.randomUUID().toString()
-                val tempMessage = ChatMessage(
-                    id = tempId,
-                    senderId = currentUserId,
-                    senderName = "", // Se actualizará con respuesta del servidor
-                    receiverId = friendId,
-                    receiverName = "", // Se actualizará con respuesta del servidor
-                    content = content,
-                    sentAt = LocalDateTime.now(),
-                    status = MessageStatus.SENDING,
-                    isSentByMe = true,
-                    tempId = tempId
+            val trimmed = content.trim()
+            if (trimmed.isEmpty() || trimmed.length > 1000) {
+                return@withContext Result.failure(
+                    IllegalArgumentException("Contenido de mensaje inválido")
                 )
-                
-                // Guardar mensaje temporal en caché
+            }
+
+            val tempId = existingTempId ?: UUID.randomUUID().toString()
+            val tempMessage = ChatMessage(
+                id = tempId,
+                senderId = currentUserId,
+                senderName = "",
+                receiverId = friendId,
+                receiverName = "",
+                content = trimmed,
+                sentAt = LocalDateTime.now(),
+                status = MessageStatus.SENDING,
+                isSentByMe = true,
+                tempId = tempId
+            )
+
+            try {
                 chatDao.insertMessage(ChatMessageEntity.fromModel(tempMessage))
-                
-                // Enviar a través de WebSocket
-                val sent = webSocketManager.sendMessage(friendId, content)
-                
-                if (sent) {
-                    // Actualizar estado a SENT
-                    val sentMessage = tempMessage.copy(status = MessageStatus.SENT)
-                    chatDao.insertMessage(ChatMessageEntity.fromModel(sentMessage))
-                    
-                    // Actualizar conversación
-                    updateConversationAfterMessage(friendId, sentMessage)
-                    
-                    Log.d(TAG, "Message sent successfully")
-                    Result.success(sentMessage)
-                } else {
-                    // Marcar como ERROR si falla el envío
-                    val errorMessage = tempMessage.copy(status = MessageStatus.ERROR)
-                    chatDao.insertMessage(ChatMessageEntity.fromModel(errorMessage))
-                    
-                    Result.failure(Exception("Failed to send message via WebSocket"))
+
+                // 1. Intentar envío en tiempo real vía WebSocket
+                val sentViaWs = webSocketManager.sendMessage(friendId, trimmed, tempId)
+                if (sentViaWs) {
+                    updateConversationAfterMessage(friendId, tempMessage)
+                    return@withContext Result.success(tempMessage)
                 }
+
+                // 2. Fallback vía REST si el WebSocket está reconectando
+                val restResponse = apiService.sendChatMessage(
+                    token = authHeader,
+                    message = SendMessageDto(friendId, trimmed, tempId),
+                    currentUserId = userIdHeader
+                )
+                if (restResponse.isSuccessful && restResponse.body() != null) {
+                    val confirmed = restResponse.body()!!.toModel(currentUserId)
+                    if (confirmed.id != tempId) {
+                        chatDao.deleteByTempId(tempId)
+                    }
+                    chatDao.insertMessage(ChatMessageEntity.fromModel(confirmed))
+                    updateConversationAfterMessage(friendId, confirmed)
+                    return@withContext Result.success(confirmed)
+                }
+
+                val errorMessage = tempMessage.copy(status = MessageStatus.ERROR)
+                chatDao.insertMessage(ChatMessageEntity.fromModel(errorMessage))
+                Result.failure(Exception("No se pudo enviar el mensaje (${restResponse.code()})"))
             } catch (e: Exception) {
                 Log.e(TAG, "Exception sending message", e)
+                val errorMessage = tempMessage.copy(status = MessageStatus.ERROR)
+                runCatching { chatDao.insertMessage(ChatMessageEntity.fromModel(errorMessage)) }
                 Result.failure(e)
             }
         }
     }
-    
-    /**
-     * Reintenta enviar un mensaje que falló.
-     * Requirements: 6.3
-     */
+
     suspend fun retryMessage(messageId: String): Result<ChatMessage> {
         return withContext(Dispatchers.IO) {
-            try {
-                val entity = chatDao.getMessageById(messageId)
-                    ?: return@withContext Result.failure(Exception("Message not found"))
-                
-                val message = entity.toModel()
-                
-                if (message.status != MessageStatus.ERROR) {
-                    return@withContext Result.failure(
-                        Exception("Can only retry failed messages")
-                    )
-                }
-                
-                // Reenviar mensaje
-                sendMessage(message.receiverId, message.content)
-            } catch (e: Exception) {
-                Log.e(TAG, "Exception retrying message", e)
-                Result.failure(e)
+            val entity = chatDao.getMessageById(messageId)
+                ?: return@withContext Result.failure(Exception("Mensaje no encontrado"))
+            val message = entity.toModel()
+            if (message.status != MessageStatus.ERROR) {
+                return@withContext Result.failure(Exception("Solo se pueden reenviar mensajes fallidos"))
             }
+            sendMessage(message.receiverId, message.content, existingTempId = message.id)
         }
     }
-    
+
     // ========================================================================
-    // MENSAJES - ESTADO
+    // MENSAJES - ESTADO Y EVENTOS ENTRANTES
     // ========================================================================
-    
-    /**
-     * Marca todos los mensajes de un amigo como leídos.
-     * Requirements: 10.2, 10.3
-     */
+
     suspend fun markAsRead(friendId: String): Result<Unit> {
         return withContext(Dispatchers.IO) {
-            try {
-                val timestamp = System.currentTimeMillis()
-                
-                // Actualizar en caché local
+            val timestamp = System.currentTimeMillis()
+            runCatching {
                 chatDao.markAllMessagesFromAsRead(currentUserId, friendId, timestamp)
                 chatDao.resetUnreadCount(friendId)
-                
-                // Notificar al servidor
-                val response = apiService.markMessagesAsRead(
-                    "Bearer $token",
-                    friendId
-                )
-                
-                if (response.isSuccessful) {
-                    Log.d(TAG, "Marked all messages from $friendId as read")
-                    Result.success(Unit)
-                } else {
-                    Log.w(TAG, "Failed to notify server about read status: ${response.code()}")
-                    // No retornamos error porque ya se actualizó localmente
-                    Result.success(Unit)
-                }
+            }
+            try {
+                apiService.markMessagesAsRead(authHeader, friendId, userIdHeader)
+                Result.success(Unit)
             } catch (e: Exception) {
-                Log.e(TAG, "Exception marking as read", e)
-                // Intentamos actualizar localmente aunque falle el servidor
-                try {
-                    val timestamp = System.currentTimeMillis()
-                    chatDao.markAllMessagesFromAsRead(currentUserId, friendId, timestamp)
-                    chatDao.resetUnreadCount(friendId)
-                    Result.success(Unit)
-                } catch (e2: Exception) {
-                    Result.failure(e2)
-                }
+                Log.e(TAG, "Exception notifying server markAsRead", e)
+                Result.success(Unit)
             }
         }
     }
-    
-    // ========================================================================
-    // INDICADORES DE ESCRITURA (TYPING)
-    // ========================================================================
-    
-    /**
-     * Envía indicador de que el usuario está escribiendo.
-     * Requirements: 8.1, 8.5
-     */
+
     fun sendTypingIndicator(friendId: String, isTyping: Boolean) {
         webSocketManager.sendTypingEvent(friendId, isTyping)
     }
-    
-    /**
-     * Maneja eventos de typing recibidos desde el WebSocket.
-     * Requirements: 8.2
-     */
+
     private fun handleTypingEvent(event: TypingEvent) {
-        Log.d(TAG, "Typing event from ${event.userId}: ${event.isTyping}")
-        
-        // Actualizar estado de typing en la conversación
         repositoryScope.launch {
             try {
                 chatDao.updateTypingStatus(event.userId, event.isTyping)
@@ -400,92 +370,128 @@ class ChatRepository(
             }
         }
     }
-    
-    // ========================================================================
-    // MANEJO DE MENSAJES ENTRANTES
-    // ========================================================================
-    
-    /**
-     * Maneja mensajes entrantes desde el WebSocket.
-     * Requirements: 6.5, 10.6
-     */
+
     private fun handleIncomingMessage(message: ChatMessage) {
-        Log.d(TAG, "Received message from ${message.senderId}")
-        
         repositoryScope.launch {
             try {
-                // Guardar mensaje en caché local
+                // Reconciliar mensaje optimista para evitar duplicados en Room
+                val tempId = message.tempId
+                if (!tempId.isNullOrBlank() && tempId != message.id) {
+                    chatDao.deleteByTempId(tempId)
+                }
+
                 chatDao.insertMessage(ChatMessageEntity.fromModel(message))
-                
-                // Actualizar o crear conversación
-                updateConversationAfterMessage(message.senderId, message)
-                
-                // Incrementar contador de no leídos si no estoy en esa conversación
-                // (esto se manejará desde la UI cuando el usuario esté viendo otra conversación)
-                chatDao.incrementUnreadCount(message.senderId)
-                
+
+                val partnerId = if (message.senderId == currentUserId) {
+                    message.receiverId
+                } else {
+                    message.senderId
+                }
+                val partnerName = if (message.senderId == currentUserId) {
+                    message.receiverName
+                } else {
+                    message.senderName
+                }
+                val partnerProfileUrl = if (message.senderId == currentUserId) {
+                    message.receiverProfileUrl
+                } else {
+                    message.senderProfileUrl
+                }
+
+                updateConversationAfterMessage(
+                    friendId = partnerId,
+                    message = message,
+                    fallbackName = partnerName,
+                    fallbackProfileUrl = partnerProfileUrl
+                )
+
+                // Solo incrementar no leídos cuando el mensaje proviene del otro usuario
+                if (message.senderId != currentUserId) {
+                    chatDao.incrementUnreadCount(partnerId)
+                }
+
+                chatDao.pruneConversationCache(
+                    currentUserId,
+                    partnerId,
+                    MAX_CACHED_MESSAGES_PER_CONVERSATION
+                )
             } catch (e: Exception) {
                 Log.e(TAG, "Error handling incoming message", e)
             }
         }
     }
-    
-    /**
-     * Actualiza la conversación después de enviar o recibir un mensaje.
-     */
-    private suspend fun updateConversationAfterMessage(friendId: String, message: ChatMessage) {
+
+    private suspend fun updateConversationAfterMessage(
+        friendId: String,
+        message: ChatMessage,
+        fallbackName: String = "",
+        fallbackProfileUrl: String? = null
+    ) {
         try {
-            val existingConversation = chatDao.getConversation(friendId)
-            
-            if (existingConversation != null) {
-                // Actualizar conversación existente
-                val updated = existingConversation.copy(
-                    lastMessageContent = message.content,
-                    lastMessageTime = message.sentAt.atZone(java.time.ZoneId.systemDefault())
-                        .toInstant().toEpochMilli(),
-                    lastMessageSenderId = message.senderId
+            val messageEpochMillis = message.sentAt
+                .atZone(ZoneId.systemDefault())
+                .toInstant()
+                .toEpochMilli()
+            val existing = chatDao.getConversation(friendId)
+
+            if (existing != null) {
+                chatDao.updateConversation(
+                    existing.copy(
+                        lastMessageContent = message.content,
+                        lastMessageTime = messageEpochMillis,
+                        lastMessageSenderId = message.senderId
+                    )
                 )
-                chatDao.updateConversation(updated)
             } else {
-                // Crear nueva conversación (esto normalmente no debería pasar)
-                // porque la conversación se crea cuando se obtiene la lista del servidor
-                Log.w(TAG, "Conversation with $friendId not found in cache")
+                chatDao.insertConversation(
+                    ConversationEntity(
+                        friendId = friendId,
+                        friendName = fallbackName.ifBlank { friendId },
+                        friendEmail = "",
+                        friendProfileUrl = fallbackProfileUrl,
+                        isOnline = false,
+                        lastSeen = null,
+                        lastMessageContent = message.content,
+                        lastMessageTime = messageEpochMillis,
+                        lastMessageSenderId = message.senderId,
+                        unreadCount = 0
+                    )
+                )
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error updating conversation", e)
+            Log.e(TAG, "Error updating conversation metadata", e)
         }
     }
-    
+
     // ========================================================================
-    // ELIMINACIÓN
+    // ELIMINACIÓN Y LIMPIEZA
     // ========================================================================
-    
-    /**
-     * Elimina un mensaje (soft delete).
-     * Requirements: 6.7
-     */
+
     suspend fun deleteMessage(messageId: String): Result<Unit> {
         return withContext(Dispatchers.IO) {
             try {
                 chatDao.softDeleteMessage(messageId)
-                Log.d(TAG, "Message $messageId deleted")
                 Result.success(Unit)
             } catch (e: Exception) {
-                Log.e(TAG, "Error deleting message", e)
                 Result.failure(e)
             }
         }
     }
-    
+
     /**
-     * Elimina toda una conversación.
-     * Requirements: 7.4
+     * Elimina la conversación tanto en el servidor (unilateral para el usuario actual - Req 7.8)
+     * como en la base local Room.
      */
     suspend fun deleteConversation(friendId: String): Result<Unit> {
         return withContext(Dispatchers.IO) {
             try {
+                val response = apiService.deleteConversation(authHeader, friendId, userIdHeader)
+                if (!response.isSuccessful) {
+                    return@withContext Result.failure(
+                        Exception("No se pudo eliminar la conversación en el servidor (${response.code()})")
+                    )
+                }
                 chatDao.deleteConversationCompletely(currentUserId, friendId)
-                Log.d(TAG, "Conversation with $friendId deleted")
                 Result.success(Unit)
             } catch (e: Exception) {
                 Log.e(TAG, "Error deleting conversation", e)
@@ -493,64 +499,40 @@ class ChatRepository(
             }
         }
     }
-    
-    // ========================================================================
-    // LIMPIEZA DE CACHÉ
-    // ========================================================================
-    
-    /**
-     * Limpia mensajes antiguos de la caché local.
-     * Requirements: 10.6
-     */
+
     suspend fun cleanOldMessages(): Result<Unit> {
         return withContext(Dispatchers.IO) {
             try {
-                val expiryTime = System.currentTimeMillis() - 
-                    (CACHE_EXPIRY_DAYS * 24 * 60 * 60 * 1000)
-                
+                val expiryTime = System.currentTimeMillis() -
+                        (CACHE_EXPIRY_DAYS * 24 * 60 * 60 * 1000)
                 chatDao.deleteOldMessages(expiryTime)
-                Log.d(TAG, "Cleaned messages older than $CACHE_EXPIRY_DAYS days")
                 Result.success(Unit)
             } catch (e: Exception) {
-                Log.e(TAG, "Error cleaning old messages", e)
                 Result.failure(e)
             }
         }
     }
-    
-    /**
-     * Sincroniza mensajes no leídos desde el servidor.
-     * Requirements: 10.3
-     */
+
     suspend fun syncUnreadCounts(): Result<Unit> {
         return withContext(Dispatchers.IO) {
             try {
-                val response = apiService.getUnreadCount("Bearer $token")
-                
+                val response = apiService.getUnreadCount(authHeader, userIdHeader)
                 if (response.isSuccessful && response.body() != null) {
-                    val unreadData = response.body()!!
-                    Log.d(TAG, "Total unread messages: ${unreadData.totalUnread}")
                     Result.success(Unit)
                 } else {
                     Result.failure(Exception("Failed to sync unread counts"))
                 }
             } catch (e: Exception) {
-                Log.e(TAG, "Error syncing unread counts", e)
                 Result.failure(e)
             }
         }
     }
-    
-    // ========================================================================
-    // LIMPIEZA
-    // ========================================================================
-    
-    /**
-     * Limpia recursos cuando el repositorio ya no se use.
-     */
+
     fun cleanup() {
         webSocketManager.removeMessageListener(messageListener)
         webSocketManager.removeTypingListener(typingListener)
+        webSocketManager.removeOnlineStatusListener(onlineStatusListener)
+        webSocketManager.removeConnectionListener(connectionListener)
         repositoryScope.cancel()
     }
 }

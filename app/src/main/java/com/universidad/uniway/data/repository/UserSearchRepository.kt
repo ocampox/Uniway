@@ -14,24 +14,21 @@ import kotlinx.coroutines.withContext
  */
 class UserSearchRepository(
     private val apiService: ApiService,
-    private val token: String
+    private val token: String,
+    private val currentUserId: String? = null
 ) {
     companion object {
         private const val TAG = "UserSearchRepository"
-        private const val MIN_QUERY_LENGTH = 2
+        private const val MIN_QUERY_LENGTH = 3
     }
     
     /**
-     * Busca usuarios por nombre o email.
-     * Requirements: 4.1, 4.2
-     * 
-     * @param query Texto de búsqueda (nombre o email)
-     * @return Result con lista de usuarios encontrados
+     * Busca usuarios por nombre o email con filtro opcional de programa académico.
+     * Requirements: 4.1, 4.2, 4.5
      */
-    suspend fun searchUsers(query: String): Result<List<UserSearchResult>> {
+    suspend fun searchUsers(query: String, program: String? = null): Result<List<UserSearchResult>> {
         return withContext(Dispatchers.IO) {
             try {
-                // Validar query
                 if (query.trim().length < MIN_QUERY_LENGTH) {
                     return@withContext Result.failure(
                         IllegalArgumentException(
@@ -40,7 +37,12 @@ class UserSearchRepository(
                     )
                 }
                 
-                val response = apiService.searchUsers("Bearer $token", query.trim())
+                val response = apiService.searchUsers(
+                    token = "Bearer $token",
+                    query = query.trim(),
+                    program = program?.takeIf { it.isNotBlank() },
+                    currentUserId = currentUserId?.takeIf { it.isNotBlank() }
+                )
                 
                 if (response.isSuccessful && response.body() != null) {
                     val results = response.body()!!.users.map { it.toSearchResult() }
@@ -68,7 +70,11 @@ class UserSearchRepository(
     suspend fun getUserProfile(userId: String): Result<UserProfile> {
         return withContext(Dispatchers.IO) {
             try {
-                val response = apiService.getUserProfileWithFriendshipStatus("Bearer $token", userId)
+                val response = apiService.getUserProfileWithFriendshipStatus(
+                    token = "Bearer $token",
+                    userId = userId,
+                    currentUserId = currentUserId?.takeIf { it.isNotBlank() }
+                )
                 
                 if (response.isSuccessful && response.body() != null) {
                     val profile = response.body()!!.toProfile()
@@ -252,15 +258,15 @@ private fun UserProfileResponseDto.toProfile(): UserProfile {
         studentId = studentId,
         phone = phone,
         friendshipStatus = when (friendshipStatus.uppercase()) {
-            "FRIENDS" -> FriendshipStatus.FRIENDS
+            "FRIEND", "FRIENDS" -> FriendshipStatus.FRIENDS
             "PENDING_SENT" -> FriendshipStatus.PENDING_SENT
             "PENDING_RECEIVED" -> FriendshipStatus.PENDING_RECEIVED
             "REJECTED" -> FriendshipStatus.REJECTED
-            "NONE" -> FriendshipStatus.NONE
+            "NONE", "EXPIRED" -> FriendshipStatus.NONE
             else -> FriendshipStatus.ERROR
         },
         isOnline = isOnline,
-        lastSeen = lastSeen?.let { java.time.LocalDateTime.parse(it) },
+        lastSeen = com.universidad.uniway.network.dto.parseIsoLocalDateTime(lastSeen),
         mutualFriendsCount = mutualFriendsCount
     )
 }

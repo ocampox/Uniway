@@ -228,8 +228,8 @@ public class ChatServiceTest {
         MarkAsReadDto dto = new MarkAsReadDto();
         dto.setConversationWithUserId("user2");
         
-        doNothing().when(chatMessageRepository).markMessagesAsRead(
-            eq("user1"), eq("user2"), any(LocalDateTime.class));
+        when(chatMessageRepository.markMessagesAsRead(
+            eq("user1"), eq("user2"), any(LocalDateTime.class))).thenReturn(1);
         
         // When & Then
         assertDoesNotThrow(() -> chatService.markMessagesAsRead("user1", dto));
@@ -243,8 +243,8 @@ public class ChatServiceTest {
         MarkAsReadDto dto = new MarkAsReadDto();
         dto.setMessageIds(List.of("msg1", "msg2"));
         
-        doNothing().when(chatMessageRepository).markMessageAsRead(
-            anyString(), any(LocalDateTime.class));
+        when(chatMessageRepository.markMessageAsRead(
+            anyString(), any(LocalDateTime.class))).thenReturn(1);
         
         // When & Then
         assertDoesNotThrow(() -> chatService.markMessagesAsRead("user1", dto));
@@ -283,10 +283,27 @@ public class ChatServiceTest {
     @Test
     void testDeleteConversation_Success() {
         // Given
-        doNothing().when(chatMessageRepository).softDeleteConversation("user1", "user2");
+        when(chatMessageRepository.softDeleteConversationForUser("user1", "user2")).thenReturn(2);
         
         // When & Then
         assertDoesNotThrow(() -> chatService.deleteConversation("user1", "user2"));
-        verify(chatMessageRepository, times(1)).softDeleteConversation("user1", "user2");
+        verify(chatMessageRepository, times(1)).softDeleteConversationForUser("user1", "user2");
+    }
+    
+    @Test
+    void testSendMessage_SanitizesScriptTags() {
+        // Given
+        SendMessageDto dto = new SendMessageDto("user2", "<script>alert('xss')</script>Hola seguro");
+        
+        when(userRepository.findById("user2")).thenReturn(Optional.of(user2));
+        when(friendshipRepository.areFriends("user1", "user2")).thenReturn(true);
+        when(chatMessageRepository.save(any(ChatMessage.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(userRepository.findById("user1")).thenReturn(Optional.of(user1));
+        
+        // When
+        ChatMessageDto result = chatService.sendMessage("user1", dto);
+        
+        // Then
+        assertEquals("Hola seguro", result.getContent());
     }
 }

@@ -12,10 +12,12 @@ public class ConversationDto {
     
     private String friendId;
     private String friendName;
+    private String friendEmail;
     private String friendProfileUrl;
     private String friendProgram;
     private String lastMessage;
     private LocalDateTime lastMessageTime;
+    private String lastMessageSenderId;
     private Integer unreadCount;
     private Boolean isOnline;
     private LocalDateTime lastSeen;
@@ -65,6 +67,14 @@ public class ConversationDto {
         this.friendName = friendName;
     }
     
+    public String getFriendEmail() {
+        return friendEmail;
+    }
+    
+    public void setFriendEmail(String friendEmail) {
+        this.friendEmail = friendEmail;
+    }
+    
     public String getFriendProfileUrl() {
         return friendProfileUrl;
     }
@@ -95,6 +105,14 @@ public class ConversationDto {
     
     public void setLastMessageTime(LocalDateTime lastMessageTime) {
         this.lastMessageTime = lastMessageTime;
+    }
+    
+    public String getLastMessageSenderId() {
+        return lastMessageSenderId;
+    }
+    
+    public void setLastMessageSenderId(String lastMessageSenderId) {
+        this.lastMessageSenderId = lastMessageSenderId;
     }
     
     public Integer getUnreadCount() {

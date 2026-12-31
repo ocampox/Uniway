@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.universidad.uniway.databinding.FragmentChatListBinding
+import com.universidad.uniway.network.TokenManager
 
 /**
  * Fragment para mostrar la lista de conversaciones activas.
@@ -25,8 +26,9 @@ class ChatListFragment : Fragment() {
     private val viewModel: ChatListViewModel by viewModels()
     private lateinit var adapter: ConversationAdapter
     
-    // ID del usuario actual (en producción vendría del SessionManager)
-    private val currentUserId = "current_user_id" // TODO: Obtener del SessionManager
+    private val currentUserId: String by lazy {
+        TokenManager(requireContext()).getUserId().orEmpty()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,

@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:uniway_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+
+jwt:
+  secret: testSecretKey123456789012345678901234567890
+  expiration: 86400000

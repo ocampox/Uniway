@@ -24,8 +24,8 @@ interface ChatDao {
      */
     @Query("""
         SELECT * FROM chat_messages 
-        WHERE (sender_id = :userId1 AND receiver_id = :userId2) 
-           OR (sender_id = :userId2 AND receiver_id = :userId1)
+        WHERE ((sender_id = :userId1 AND receiver_id = :userId2) 
+           OR (sender_id = :userId2 AND receiver_id = :userId1))
         AND is_deleted = 0
         ORDER BY sent_at ASC
     """)
@@ -36,8 +36,8 @@ interface ChatDao {
      */
     @Query("""
         SELECT * FROM chat_messages 
-        WHERE (sender_id = :userId1 AND receiver_id = :userId2) 
-           OR (sender_id = :userId2 AND receiver_id = :userId1)
+        WHERE ((sender_id = :userId1 AND receiver_id = :userId2) 
+           OR (sender_id = :userId2 AND receiver_id = :userId1))
         AND is_deleted = 0
         ORDER BY sent_at DESC
         LIMIT :limit OFFSET :offset
@@ -89,8 +89,8 @@ interface ChatDao {
      */
     @Query("""
         SELECT * FROM chat_messages 
-        WHERE (sender_id = :userId1 AND receiver_id = :userId2) 
-           OR (sender_id = :userId2 AND receiver_id = :userId1)
+        WHERE ((sender_id = :userId1 AND receiver_id = :userId2) 
+           OR (sender_id = :userId2 AND receiver_id = :userId1))
         AND is_deleted = 0
         ORDER BY sent_at DESC
         LIMIT 1
@@ -188,6 +188,27 @@ interface ChatDao {
      */
     @Query("DELETE FROM chat_messages WHERE sent_at < :timestampMillis")
     suspend fun deleteOldMessages(timestampMillis: Long)
+    
+    @Query("DELETE FROM chat_messages WHERE id = :tempId OR temp_id = :tempId")
+    suspend fun deleteByTempId(tempId: String)
+    
+    /**
+     * Conserva únicamente los últimos :keepLimit mensajes por conversación (Req 10.6: 200 mensajes).
+     */
+    @Query("""
+        DELETE FROM chat_messages 
+        WHERE ((sender_id = :userId1 AND receiver_id = :userId2) 
+           OR (sender_id = :userId2 AND receiver_id = :userId1))
+        AND id NOT IN (
+            SELECT id FROM chat_messages
+            WHERE ((sender_id = :userId1 AND receiver_id = :userId2) 
+               OR (sender_id = :userId2 AND receiver_id = :userId1))
+            AND is_deleted = 0
+            ORDER BY sent_at DESC
+            LIMIT :keepLimit
+        )
+    """)
+    suspend fun pruneConversationCache(userId1: String, userId2: String, keepLimit: Int = 200)
     
     // ========================================================================
     // CONVERSACIONES - QUERIES

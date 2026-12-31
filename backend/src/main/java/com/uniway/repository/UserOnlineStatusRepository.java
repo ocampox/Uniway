@@ -106,7 +106,7 @@ public interface UserOnlineStatusRepository extends JpaRepository<UserOnlineStat
      * @param userId ID del usuario a marcar como en línea
      * @param timestamp Momento actual de la conexión
      */
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE UserOnlineStatus u SET u.isOnline = true, u.lastSeen = :timestamp " +
            "WHERE u.userId = :userId")
     void markUserOnline(@Param("userId") String userId, 
@@ -119,7 +119,7 @@ public interface UserOnlineStatusRepository extends JpaRepository<UserOnlineStat
      * @param userId ID del usuario a marcar como desconectado
      * @param timestamp Momento de la desconexión
      */
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE UserOnlineStatus u SET u.isOnline = false, u.lastSeen = :timestamp " +
            "WHERE u.userId = :userId")
     void markUserOffline(@Param("userId") String userId, 
@@ -132,7 +132,7 @@ public interface UserOnlineStatusRepository extends JpaRepository<UserOnlineStat
      * @param userId ID del usuario
      * @param timestamp Nuevo timestamp de actividad
      */
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE UserOnlineStatus u SET u.lastSeen = :timestamp WHERE u.userId = :userId")
     void updateLastSeen(@Param("userId") String userId, 
                        @Param("timestamp") LocalDateTime timestamp);
@@ -141,7 +141,7 @@ public interface UserOnlineStatusRepository extends JpaRepository<UserOnlineStat
      * Marca todos los usuarios como desconectados
      * Útil para limpieza al reiniciar el servidor
      */
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE UserOnlineStatus u SET u.isOnline = false, u.lastSeen = :timestamp")
     void markAllUsersOffline(@Param("timestamp") LocalDateTime timestamp);
     
@@ -165,7 +165,7 @@ public interface UserOnlineStatusRepository extends JpaRepository<UserOnlineStat
      * @param threshold Timestamp límite
      * @param currentTime Timestamp actual para actualizar lastSeen
      */
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE UserOnlineStatus u SET u.isOnline = false, u.lastSeen = :currentTime " +
            "WHERE u.isOnline = true AND u.lastSeen < :threshold")
     void markStaleUsersOffline(@Param("threshold") LocalDateTime threshold, 

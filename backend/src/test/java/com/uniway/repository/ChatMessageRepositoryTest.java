@@ -453,4 +453,26 @@ class ChatMessageRepositoryTest {
         assertThat(partnerIds).hasSize(1);
         assertThat(partnerIds).containsExactly(user3Id);
     }
+    
+    @Test
+    void testSoftDeleteConversationForUser_OnlyHidesForDeletingUser() {
+        // Given: Mensajes en ambos sentidos entre user1 y user2
+        ChatMessage m1 = new ChatMessage(UUID.randomUUID().toString(), user1Id, user2Id, "Hola de user1");
+        ChatMessage m2 = new ChatMessage(UUID.randomUUID().toString(), user2Id, user1Id, "Respuesta de user2");
+        chatMessageRepository.save(m1);
+        chatMessageRepository.save(m2);
+        
+        // When: user1 elimina la conversación solo para sí mismo (Req 7.8)
+        int updated = chatMessageRepository.softDeleteConversationForUser(user1Id, user2Id);
+        entityManager.flush();
+        entityManager.clear();
+        
+        // Then: user1 ya no ve los mensajes ni la conversación, pero user2 sí conserva ambos
+        assertThat(updated).isEqualTo(2);
+        assertThat(chatMessageRepository.findConversationMessages(user1Id, user2Id, PageRequest.of(0, 50)).getContent()).isEmpty();
+        assertThat(chatMessageRepository.findConversationPartnerIds(user1Id)).doesNotContain(user2Id);
+        
+        assertThat(chatMessageRepository.findConversationMessages(user2Id, user1Id, PageRequest.of(0, 50)).getContent()).hasSize(2);
+        assertThat(chatMessageRepository.findConversationPartnerIds(user2Id)).contains(user1Id);
+    }
 }

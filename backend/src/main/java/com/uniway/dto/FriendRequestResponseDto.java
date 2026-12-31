@@ -13,6 +13,7 @@ public class FriendRequestResponseDto {
     private String senderName;
     private String senderEmail;
     private String senderProfileUrl;
+    private String senderProfileImageUrl;
     private String senderProgram;
     private String receiverId;
     private String receiverName;
@@ -72,11 +73,21 @@ public class FriendRequestResponseDto {
     }
     
     public String getSenderProfileUrl() {
-        return senderProfileUrl;
+        return senderProfileUrl != null ? senderProfileUrl : senderProfileImageUrl;
     }
     
     public void setSenderProfileUrl(String senderProfileUrl) {
         this.senderProfileUrl = senderProfileUrl;
+        this.senderProfileImageUrl = senderProfileUrl;
+    }
+    
+    public String getSenderProfileImageUrl() {
+        return senderProfileImageUrl != null ? senderProfileImageUrl : senderProfileUrl;
+    }
+    
+    public void setSenderProfileImageUrl(String senderProfileImageUrl) {
+        this.senderProfileImageUrl = senderProfileImageUrl;
+        this.senderProfileUrl = senderProfileImageUrl;
     }
     
     public String getSenderProgram() {

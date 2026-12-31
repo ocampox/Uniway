@@ -26,19 +26,22 @@ public class UserOnlineStatus {
     private String userId;
     
     /** Indica si el usuario está actualmente en línea (con conexión WebSocket activa) */
-    @Column(name = "is_online", columnDefinition = "TINYINT(1)", nullable = false)
+    @Column(name = "is_online", nullable = false)
     private Boolean isOnline = false;
     
     /** Fecha y hora de la última vez que el usuario estuvo en línea */
     @Column(name = "last_seen", nullable = false)
     private LocalDateTime lastSeen;
     
+    /** Preferencia de privacidad para ocultar el estado en línea (Req 12.6) */
+    @Column(name = "hide_online_status", nullable = false)
+    private Boolean hideOnlineStatus = false;
+    
     // ==================== RELACIONES CON OTRAS ENTIDADES ====================
     
-    /** Relación 1:1 con User - el usuario al que pertenece este estado */
+    /** Relación 1:1 de solo lectura con User (permite persistir usando únicamente userId sin @MapsId NPE) */
     @OneToOne(fetch = FetchType.LAZY)
-    @MapsId
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "user_id", referencedColumnName = "id", insertable = false, updatable = false)
     private User user;
     
     // ==================== CONSTRUCTORES ====================
@@ -105,6 +108,14 @@ public class UserOnlineStatus {
     /** Establece la última vez que el usuario estuvo en línea */
     public void setLastSeen(LocalDateTime lastSeen) { 
         this.lastSeen = lastSeen; 
+    }
+    
+    public Boolean getHideOnlineStatus() {
+        return hideOnlineStatus;
+    }
+    
+    public void setHideOnlineStatus(Boolean hideOnlineStatus) {
+        this.hideOnlineStatus = hideOnlineStatus != null ? hideOnlineStatus : false;
     }
     
     /** Obtiene la entidad User asociada */
