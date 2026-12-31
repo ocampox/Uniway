@@ -1,12 +1,7 @@
 // build.gradle.kts (módulo 'app')
 plugins {
-    // ❌ ELIMINA el 'alias' si quieres evitar que cargue la versión antigua
-    // alias(libs.plugins.android.application)
-
-    // ✅ REEMPLAZA por el ID sin versión. Gradle usará la versión 8.3.0 de la raíz.
     id("com.android.application")
-
-    id("org.jetbrains.kotlin.android") // o el alias de Kotlin sin apply false
+    id("org.jetbrains.kotlin.android")
     id("kotlin-parcelize")
 }
 
@@ -46,7 +41,6 @@ android {
 }
 
 dependencies {
-
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
@@ -59,21 +53,20 @@ dependencies {
     // Gson para serialización JSON
     implementation("com.google.code.gson:gson:2.10.1")
     
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
-}
-
-dependencies {
-    // ... dependencias existentes ...
-    
     // Retrofit para llamadas HTTP
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
     
-    // OkHttp para logging y interceptores
+    // OkHttp para logging e interceptores
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
     
     // Coroutines para operaciones asíncronas
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+    
+    // SwipeRefreshLayout
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
+    
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
 }

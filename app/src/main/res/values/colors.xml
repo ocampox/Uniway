@@ -1,67 +1,111 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
+    <!-- Base colors -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
     
-    <!-- Colores principales de UniWay -->
-    <color name="primary">#083E65</color>
-    <color name="primary_dark">#062A47</color>
-    <color name="primary_light">#02416A</color>
-    <color name="accent">#02416A</color>
+    <!-- UniWay Brand Colors - Mejorados para Material 3 -->
+    <color name="primary">#1565C0</color>
+    <color name="primary_dark">#0D47A1</color>
+    <color name="primary_light">#1E88E5</color>
+    <color name="primary_container">#BBDEFB</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="on_primary_container">#0D47A1</color>
     
-    <!-- Colores secundarios -->
-    <color name="secondary">#FFFFFF</color>
-    <color name="secondary_dark">#F5F5F5</color>
-    <color name="secondary_light">#FAFAFA</color>
+    <!-- Secondary colors -->
+    <color name="secondary">#5E35B1</color>
+    <color name="secondary_dark">#4527A0</color>
+    <color name="secondary_light">#7E57C2</color>
+    <color name="secondary_container">#E1BEE7</color>
+    <color name="on_secondary">#FFFFFF</color>
+    <color name="on_secondary_container">#4527A0</color>
     
-    <!-- Colores de texto -->
-    <color name="text_primary">#02416A</color>
-    <color name="text_secondary">#666666</color>
-    <color name="text_hint">#999999</color>
-    <color name="text_white">#FFFFFF</color>
+    <!-- Tertiary colors -->
+    <color name="tertiary">#00897B</color>
+    <color name="tertiary_container">#B2DFDB</color>
+    <color name="on_tertiary">#FFFFFF</color>
+    <color name="on_tertiary_container">#00695C</color>
     
-    <!-- Colores de fondo -->
+    <!-- Error colors -->
+    <color name="error">#D32F2F</color>
+    <color name="error_container">#FFCDD2</color>
+    <color name="on_error">#FFFFFF</color>
+    <color name="on_error_container">#B71C1C</color>
+    
+    <!-- Background colors -->
+    <color name="background">#FAFAFA</color>
     <color name="background_primary">#FFFFFF</color>
-    <color name="background_secondary">#F8F9FA</color>
-    <color name="background_light">#F8F9FA</color>
-    <color name="background_card">#FFFFFF</color>
+    <color name="background_secondary">#F5F5F5</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#E0E0E0</color>
+    <color name="on_background">#212121</color>
+    <color name="on_surface">#212121</color>
+    <color name="on_surface_variant">#616161</color>
     
-    <!-- Colores de botones -->
-    <color name="button_primary">#02416A</color>
+    <!-- Text colors -->
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#757575</color>
+    <color name="text_tertiary">#9E9E9E</color>
+    <color name="text_hint">#BDBDBD</color>
+    <color name="text_white">#FFFFFF</color>
+    <color name="text_disabled">#BDBDBD</color>
+    
+    <!-- Button colors -->
+    <color name="button_primary">#1565C0</color>
     <color name="button_primary_text">#FFFFFF</color>
-    <color name="button_secondary">#E9ECEF</color>
-    <color name="button_secondary_text">#02416A</color>
+    <color name="button_secondary">#EEEEEE</color>
+    <color name="button_secondary_text">#1565C0</color>
+    <color name="button_disabled">#E0E0E0</color>
+    <color name="button_disabled_text">#9E9E9E</color>
     
-    <!-- Colores del splash -->
-    <color name="splash_background">#083E65</color>
+    <!-- Status colors -->
+    <color name="success">#2E7D32</color>
+    <color name="success_light">#4CAF50</color>
+    <color name="success_container">#C8E6C9</color>
+    <color name="warning">#F57C00</color>
+    <color name="warning_light">#FF9800</color>
+    <color name="warning_container">#FFE0B2</color>
+    <color name="info">#0288D1</color>
+    <color name="info_light">#03A9F4</color>
+    <color name="info_container">#B3E5FC</color>
     
-    <!-- Colores de estado -->
-    <color name="success">#28A745</color>
-    <color name="warning">#FFC107</color>
-    <color name="error">#DC3545</color>
-    <color name="info">#17A2B8</color>
+    <!-- Interaction colors -->
+    <color name="like_active">#2E7D32</color>
+    <color name="like_inactive">#9E9E9E</color>
+    <color name="dislike_active">#D32F2F</color>
+    <color name="dislike_inactive">#9E9E9E</color>
+    <color name="ripple_color">#1A1565C0</color>
     
-    <!-- Colores adicionales para diálogos -->
-    <color name="primary_color">@color/primary</color>
-    <color name="border_color">#E0E0E0</color>
-    
-    <!-- Colores para botones del diálogo -->
-    <color name="button_cancel_pressed">#F0F0F0</color>
-    <color name="button_save_pressed">#062A47</color>
-    
-    <!-- Colores para likes/dislikes -->
-    <color name="like_active">#28A745</color>
-    <color name="like_inactive">#999999</color>
-    <color name="dislike_active">#DC3545</color>
-    <color name="dislike_inactive">#999999</color>
-    
-    <!-- Colores para estrellas de rating -->
-    <color name="star_active">#FFD700</color>
+    <!-- Star rating -->
+    <color name="star_active">#FFB300</color>
     <color name="star_inactive">#E0E0E0</color>
-    <color name="rating_background">#1A237E</color>
+    
+    <!-- Dividers & Borders -->
+    <color name="divider">#E0E0E0</color>
+    <color name="border">#BDBDBD</color>
+    <color name="outline">#9E9E9E</color>
+    
+    <!-- Overlay -->
+    <color name="overlay_dark">#80000000</color>
+    <color name="overlay_light">#80FFFFFF</color>
+    <color name="scrim">#33000000</color>
+    
+    <!-- Elevation & Shadow -->
+    <color name="shadow">#1F000000</color>
+    
+    <!-- Splash -->
+    <color name="splash_background">#1565C0</color>
+    
+    <!-- Legacy compatibility -->
+    <color name="accent">@color/secondary</color>
+    <color name="primary_color">@color/primary</color>
+    <color name="border_color">@color/border</color>
+    <color name="button_cancel_pressed">#EEEEEE</color>
+    <color name="button_save_pressed">#0D47A1</color>
+    <color name="rating_background">#4527A0</color>
+    <color name="background_card">@color/surface</color>
+    <color name="background_light">@color/background_secondary</color>
 </resources>

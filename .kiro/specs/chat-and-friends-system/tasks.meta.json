@@ -1,0 +1,1423 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create `friendships` table with indices": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676410882
+      },
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676438302
+      }
+    ],
+    "1.2 Create `friend_requests` table with indices": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676411108
+      },
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676440589
+      }
+    ],
+    "1.3 Create `chat_messages` table with indices": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676411180
+      },
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676443258
+      }
+    ],
+    "1.4 Create `user_online_status` table": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676411250
+      },
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676445492
+      }
+    ],
+    "1.5 Write database migration scripts": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676411310
+      },
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676449576
+      }
+    ],
+    "2.1 Create `Friendship` entity with JPA annotations": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676411361
+      }
+    ],
+    "2.2 Create `FriendRequest` entity with status enum": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676411410
+      }
+    ],
+    "2.3 Create `ChatMessage` entity": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676411513
+      }
+    ],
+    "2.4 Create `UserOnlineStatus` entity": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676411609
+      }
+    ],
+    "3.1 Create `FriendshipRepository` with custom queries": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676411729
+      }
+    ],
+    "3.2 Create `FriendRequestRepository` with status queries": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676411865
+      }
+    ],
+    "3.3 Create `ChatMessageRepository` with pagination queries": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676411954
+      }
+    ],
+    "3.4 Create `UserOnlineStatusRepository`": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676412038
+      }
+    ],
+    "4.1 Create friend request/response DTOs": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676412097
+      }
+    ],
+    "4.2 Create chat message DTOs": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676412154
+      }
+    ],
+    "4.3 Create user search DTOs": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676412205
+      }
+    ],
+    "5.1 Implement `sendFriendRequest` method with validations": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676412259
+      }
+    ],
+    "5.2 Implement `acceptFriendRequest` method": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676412308
+      }
+    ],
+    "5.3 Implement `rejectFriendRequest` method": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676412359
+      }
+    ],
+    "5.4 Implement `getPendingRequests` method": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676412413
+      }
+    ],
+    "5.5 Implement `getFriends` method with sorting": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676412467
+      }
+    ],
+    "5.6 Implement `removeFriend` method": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676412527
+      }
+    ],
+    "5.7 Implement `areFriends` validation method": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676412610
+      }
+    ],
+    "5.8 Implement `getFriendshipStatus` method": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676412667
+      }
+    ],
+    "6.1 Create POST `/friends/request` endpoint": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676412719
+      }
+    ],
+    "6.2 Create GET `/friends/requests` endpoint": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676412786
+      }
+    ],
+    "6.3 Create POST `/friends/accept/{requestId}` endpoint": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676412842
+      }
+    ],
+    "6.4 Create POST `/friends/reject/{requestId}` endpoint": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676412893
+      }
+    ],
+    "6.5 Create GET `/friends` endpoint": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676412949
+      }
+    ],
+    "6.6 Create DELETE `/friends/{friendId}` endpoint": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676413007
+      }
+    ],
+    "6.7 Create GET `/friends/status/{userId}` endpoint": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676413056
+      }
+    ],
+    "7.1 Implement `sendMessage` method with friendship validation": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676413134
+      }
+    ],
+    "7.2 Implement `getMessages` with pagination": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676413484
+      }
+    ],
+    "7.3 Implement `getConversations` method": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676413571
+      }
+    ],
+    "7.4 Implement `markMessagesAsRead` method": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676413782
+      }
+    ],
+    "7.5 Implement `deleteConversation` method (soft delete)": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676413886
+      }
+    ],
+    "7.6 Implement `getUnreadCount` method": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676413991
+      }
+    ],
+    "7.7 Implement rate limiting logic (10 messages/minute)": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676414057
+      }
+    ],
+    "8.1 Create GET `/chats/conversations` endpoint": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676414158
+      }
+    ],
+    "8.2 Create GET `/chats/{friendId}/messages` endpoint with pagination": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676414288
+      }
+    ],
+    "8.3 Create PUT `/chats/mark-read/{friendId}` endpoint": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676414358
+      }
+    ],
+    "8.4 Create DELETE `/chats/conversations/{friendId}` endpoint": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676414509
+      }
+    ],
+    "9.1 Implement user search with debouncing logic": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676414573
+      }
+    ],
+    "9.2 Create GET `/users/search` endpoint with filters": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676414629
+      }
+    ],
+    "9.3 Extend GET `/users/{userId}/profile` with friendship status": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676414687
+      }
+    ],
+    "10.1 Write unit tests for FriendService": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676414740
+      }
+    ],
+    "10.2 Write unit tests for ChatService": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676414794
+      }
+    ],
+    "10.3 Write unit tests for validation logic": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676414849
+      }
+    ],
+    "11.1 Write integration tests for friend endpoints": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676414920
+      }
+    ],
+    "11.2 Write integration tests for chat endpoints": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676414984
+      }
+    ],
+    "12.1 Create `WebSocketConfig` class with STOMP broker": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676415036
+      }
+    ],
+    "12.2 Implement `JwtChannelInterceptor` for WebSocket authentication": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676415089
+      }
+    ],
+    "12.3 Configure message broker destinations": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676415149
+      }
+    ],
+    "13.1 Create `@MessageMapping(\"/chat.send\")` handler": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676415207
+      }
+    ],
+    "13.2 Create `@MessageMapping(\"/chat.typing\")` handler": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676415269
+      }
+    ],
+    "13.3 Implement message broadcasting logic": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676415326
+      }
+    ],
+    "13.4 Implement delivery confirmation mechanism": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676415389
+      }
+    ],
+    "14.1 Create in-memory online status tracker with ConcurrentHashMap": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676415448
+      }
+    ],
+    "14.2 Implement `userConnected` method": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676415515
+      }
+    ],
+    "14.3 Implement `userDisconnected` method with last seen update": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676415574
+      }
+    ],
+    "14.4 Implement `isUserOnline` and `getLastSeen` methods": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676415638
+      }
+    ],
+    "14.5 Implement heartbeat mechanism (30 second interval)": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676415698
+      }
+    ],
+    "15.1 Create session connect event listener": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676415750
+      }
+    ],
+    "15.2 Create session disconnect event listener": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676415807
+      }
+    ],
+    "15.3 Implement automatic reconnection logic": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676415857
+      }
+    ],
+    "16.1 Write WebSocket connection tests": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676415915
+      }
+    ],
+    "16.2 Write message delivery tests": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676415971
+      }
+    ],
+    "16.3 Write typing event tests": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676416027
+      }
+    ],
+    "17.1 Create `Friend` data class": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676416082
+      }
+    ],
+    "17.2 Create `FriendRequest` data class with enum": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676416137
+      }
+    ],
+    "17.3 Create `ChatMessage` data class with MessageStatus enum": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676416188
+      }
+    ],
+    "17.4 Create `Conversation` data class": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676416256
+      }
+    ],
+    "17.5 Create `TypingEvent` data class": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676416409
+      }
+    ],
+    "17.6 Create `FriendshipStatus` enum": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676416545
+      }
+    ],
+    "18.1 Create friend request/response DTOs": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676416617
+      }
+    ],
+    "18.2 Create chat message request/response DTOs": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676416696
+      }
+    ],
+    "18.3 Create conversation response DTO": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676416766
+      }
+    ],
+    "18.4 Create user search response DTO": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676416832
+      }
+    ],
+    "19.1 Add friend endpoints to ApiService interface": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676416885
+      }
+    ],
+    "19.2 Add chat endpoints to ApiService interface": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676416937
+      }
+    ],
+    "19.3 Add user search endpoints to ApiService interface": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676416997
+      }
+    ],
+    "20.1 Create WebSocketManager class with STOMP client": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676417056
+      }
+    ],
+    "20.2 Implement `connect` method with JWT authentication": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676417112
+      }
+    ],
+    "20.3 Implement message subscription logic": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676417168
+      }
+    ],
+    "20.4 Implement `sendMessage` method": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676417220
+      }
+    ],
+    "20.5 Implement `sendTypingEvent` method with throttling": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676417276
+      }
+    ],
+    "20.6 Implement reconnection logic with exponential backoff": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676417336
+      }
+    ],
+    "20.7 Implement `disconnect` method": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676417397
+      }
+    ],
+    "20.8 Add listener interfaces for messages and typing events": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676417469
+      }
+    ],
+    "21.1 Create `ChatMessageEntity` for Room": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676417536
+      }
+    ],
+    "21.2 Create `ConversationEntity` for Room": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676417601
+      }
+    ],
+    "21.3 Create `ChatDao` with queries": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676417682
+      }
+    ],
+    "21.4 Create `AppDatabase` configuration": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676417754
+      }
+    ],
+    "22.1 Create `FriendRepository` with API calls": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676417824
+      }
+    ],
+    "22.2 Create `ChatRepository` with API and WebSocket integration": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676417890
+      }
+    ],
+    "22.3 Implement local caching logic in ChatRepository": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676417959
+      }
+    ],
+    "22.4 Create `UserSearchRepository`": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676418032
+      }
+    ],
+    "23.1 Create `fragment_chat_list.xml` layout with RecyclerView": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676418151
+      }
+    ],
+    "23.2 Create `item_conversation.xml` layout": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676418251
+      }
+    ],
+    "23.3 Create `ConversationAdapter` with DiffUtil": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676418359
+      }
+    ],
+    "23.4 Create `ChatListViewModel` with LiveData": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676418454
+      }
+    ],
+    "23.5 Create `ChatListFragment` with RecyclerView setup": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676418610
+      }
+    ],
+    "23.6 Implement swipe-to-delete on conversations": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676418716
+      }
+    ],
+    "23.7 Implement empty state UI": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676418828
+      }
+    ],
+    "23.8 Implement real-time conversation list updates": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676418932
+      }
+    ],
+    "24.1 Create `fragment_conversation.xml` layout": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676419057
+      }
+    ],
+    "24.2 Create `item_chat_message_sent.xml` layout": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676419152
+      }
+    ],
+    "24.3 Create `item_chat_message_received.xml` layout": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676419217
+      }
+    ],
+    "24.4 Create `MessageAdapter` with ViewHolder for sent/received": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676419275
+      }
+    ],
+    "24.5 Create `ConversationViewModel` with message management": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676419336
+      }
+    ],
+    "24.6 Create `ConversationFragment` with keyboard handling": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676419408
+      }
+    ],
+    "24.7 Implement typing indicator logic": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676419467
+      }
+    ],
+    "24.8 Implement infinite scroll for message history": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676419520
+      }
+    ],
+    "24.9 Implement auto-scroll to bottom on new messages": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676419573
+      }
+    ],
+    "24.10 Implement \"scroll to bottom\" FAB": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676419634
+      }
+    ],
+    "24.11 Implement message status indicators (sending/sent/read)": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676419718
+      }
+    ],
+    "24.12 Implement mark as read when viewing conversation": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676419864
+      }
+    ],
+    "25.1 Create `fragment_friends.xml` layout with tabs": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676419939
+      }
+    ],
+    "25.2 Create `item_friend.xml` layout": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676420000
+      }
+    ],
+    "25.3 Create `FriendAdapter` with options menu": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676420057
+      }
+    ],
+    "25.4 Create `fragment_friend_requests.xml` layout": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676420112
+      }
+    ],
+    "25.5 Create `item_friend_request.xml` layout": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676420188
+      }
+    ],
+    "25.6 Create `FriendRequestAdapter`": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676420247
+      }
+    ],
+    "25.7 Create `FriendsViewModel` with request management": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676420303
+      }
+    ],
+    "25.8 Create `FriendsFragment` with TabLayout": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676420356
+      }
+    ],
+    "25.9 Implement friend search functionality": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676420419
+      }
+    ],
+    "25.10 Implement empty states for friends and requests": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676420469
+      }
+    ],
+    "25.11 Show badge with pending request count": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676420524
+      }
+    ],
+    "26.1 Create `fragment_user_search.xml` layout": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676420581
+      }
+    ],
+    "26.2 Create `item_user_search.xml` layout": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676420689
+      }
+    ],
+    "26.3 Create `UserSearchAdapter`": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676420758
+      }
+    ],
+    "26.4 Create `UserSearchViewModel` with debouncing": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676420846
+      }
+    ],
+    "26.5 Create `UserSearchFragment` with search bar": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676420916
+      }
+    ],
+    "26.6 Implement program filter dropdown": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676420995
+      }
+    ],
+    "26.7 Implement empty state and loading states": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676421106
+      }
+    ],
+    "27.1 Create `dialog_add_friend.xml` layout": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676421180
+      }
+    ],
+    "27.2 Create `AddFriendDialog` fragment": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676421245
+      }
+    ],
+    "27.3 Create confirmation dialog for removing friend": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676421309
+      }
+    ],
+    "27.4 Create confirmation dialog for deleting conversation": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676421375
+      }
+    ],
+    "28.1 Add \"Chats\" menu item to navigation drawer": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676421444
+      }
+    ],
+    "28.2 Add navigation destinations to `mobile_navigation.xml`": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676421504
+      }
+    ],
+    "28.3 Implement navigation from post author to add friend dialog": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676421592
+      }
+    ],
+    "28.4 Implement navigation from friends list to conversation": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676421673
+      }
+    ],
+    "28.5 Add badge to chat menu item showing unread count": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676421746
+      }
+    ],
+    "29.1 Create notification channel for chat messages": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676421809
+      }
+    ],
+    "29.2 Implement in-app notification for new messages": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676421872
+      }
+    ],
+    "29.3 Implement push notification for messages (background)": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676421964
+      }
+    ],
+    "29.4 Implement notification grouping": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676422032
+      }
+    ],
+    "29.5 Implement app badge with unread count": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676422105
+      }
+    ],
+    "29.6 Add notification settings in preferences": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676422163
+      }
+    ],
+    "30.1 Display online indicators in friends list": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676422219
+      }
+    ],
+    "30.2 Display online status in conversation header": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676422310
+      }
+    ],
+    "30.3 Display \"last seen\" for offline users": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676422370
+      }
+    ],
+    "30.4 Implement privacy setting to hide online status": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676422433
+      }
+    ],
+    "31.1 Implement connection lost indicator": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676422489
+      }
+    ],
+    "31.2 Implement retry mechanism for failed messages": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676422574
+      }
+    ],
+    "31.3 Handle WebSocket reconnection gracefully": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676422645
+      }
+    ],
+    "31.4 Implement offline mode indicators": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676422865
+      }
+    ],
+    "31.5 Handle friendship deletion during active chat": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676423011
+      }
+    ],
+    "32.1 Implement image caching for profile pictures": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676423069
+      }
+    ],
+    "32.2 Optimize RecyclerView with view recycling": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676423136
+      }
+    ],
+    "32.3 Implement pagination prefetching": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676423190
+      }
+    ],
+    "32.4 Add loading indicators for all async operations": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676423287
+      }
+    ],
+    "32.5 Optimize database queries with indices": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676423342
+      }
+    ],
+    "33.1 Add transitions between fragments": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676423410
+      }
+    ],
+    "33.2 Add animations for sending/receiving messages": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676423505
+      }
+    ],
+    "33.3 Add animations for friend request actions": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676423557
+      }
+    ],
+    "33.4 Add ripple effects and touch feedback": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676423615
+      }
+    ],
+    "33.5 Implement haptic feedback for key actions": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676423672
+      }
+    ],
+    "34.1 Write tests for FriendRepository": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676423774
+      }
+    ],
+    "34.2 Write tests for ChatRepository": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676423829
+      }
+    ],
+    "34.3 Write tests for FriendsViewModel": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676423893
+      }
+    ],
+    "34.4 Write tests for ChatListViewModel": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676423972
+      }
+    ],
+    "34.5 Write tests for ConversationViewModel": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676424092
+      }
+    ],
+    "35.1 Write Espresso tests for chat list navigation": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676424163
+      }
+    ],
+    "35.2 Write Espresso tests for sending messages": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676424241
+      }
+    ],
+    "35.3 Write Espresso tests for friend request flow": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676424401
+      }
+    ],
+    "35.4 Write Espresso tests for user search": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676424465
+      }
+    ],
+    "36.1 Test complete friend request to chat flow": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676424529
+      }
+    ],
+    "36.2 Test real-time message delivery": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676424647
+      }
+    ],
+    "36.3 Test WebSocket reconnection scenarios": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676424717
+      }
+    ],
+    "36.4 Test notification delivery": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676424782
+      }
+    ],
+    "37.1 Test app with 100+ friends": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676424870
+      }
+    ],
+    "37.2 Test conversation with 1000+ messages": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676425002
+      }
+    ],
+    "37.3 Measure message delivery latency": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676425112
+      }
+    ],
+    "37.4 Test memory usage under load": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676425257
+      }
+    ],
+    "38.1 Test unauthorized chat access attempts": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676425318
+      }
+    ],
+    "38.2 Test XSS prevention in messages": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676425376
+      }
+    ],
+    "38.3 Test rate limiting enforcement": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676425434
+      }
+    ],
+    "38.4 Test JWT expiration handling": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676425492
+      }
+    ],
+    "39.1 Fix critical bugs found in testing": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676425548
+      }
+    ],
+    "39.2 Fix UI/UX issues": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676425619
+      }
+    ],
+    "39.3 Optimize performance bottlenecks": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676425688
+      }
+    ],
+    "40.1 Update API documentation": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676425759
+      }
+    ],
+    "40.2 Update user guide with chat features": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676425824
+      }
+    ],
+    "40.3 Create deployment checklist": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676425883
+      }
+    ],
+    "40.4 Deploy to staging environment": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676426039
+      }
+    ],
+    "40.5 Conduct beta testing with users": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676426125
+      }
+    ],
+    "40.6 Deploy to production": [
+      {
+        "executionId": "665a51e2-7b88-473b-8339-5d3bf30c6a1c",
+        "chatSessionId": "sess_45eb3d92-9e6c-4352-ac61-0d88506a52f7",
+        "timestamp": 1798676426188
+      }
+    ]
+  }
+}

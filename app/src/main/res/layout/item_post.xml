@@ -4,215 +4,225 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="4dp"
-    tools:cardCornerRadius="12dp">
+    android:layout_margin="@dimen/card_margin"
+    app:cardCornerRadius="@dimen/radius_md"
+    app:cardElevation="@dimen/elevation_xs"
+    app:strokeWidth="0dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?android:attr/selectableItemBackground">
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="@dimen/card_padding">
 
-        <!-- Header del post -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="12dp">
+        <!-- Avatar -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardAvatar"
+            android:layout_width="@dimen/avatar_md"
+            android:layout_height="@dimen/avatar_md"
+            app:cardCornerRadius="@dimen/radius_full"
+            app:cardElevation="0dp"
+            app:strokeWidth="2dp"
+            app:strokeColor="@color/primary_light"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
 
-            <!-- Avatar del usuario -->
             <ImageView
                 android:id="@+id/imageViewAvatar"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:src="@drawable/ic_launcher_foreground"
-                android:background="@drawable/circle_background"
-                android:scaleType="centerCrop" />
+                android:scaleType="centerCrop"
+                android:contentDescription="Avatar" />
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginStart="12dp">
+        </com.google.android.material.card.MaterialCardView>
 
-                <TextView
-                    android:id="@+id/textViewAuthor"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Nombre del Autor"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/text_primary" />
+        <!-- Author Info -->
+        <TextView
+            android:id="@+id/textViewAuthor"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_sm"
+            android:text="Nombre del Autor"
+            android:textAppearance="@style/TextAppearance.UniWay.Body1"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end"
+            app:layout_constraintTop_toTopOf="@id/cardAvatar"
+            app:layout_constraintStart_toEndOf="@id/cardAvatar"
+            app:layout_constraintEnd_toStartOf="@id/textViewPostType" />
 
-                <TextView
-                    android:id="@+id/textViewTimestamp"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Hace 2 horas"
-                    android:textSize="12sp"
-                    android:textColor="@android:color/darker_gray" />
+        <TextView
+            android:id="@+id/textViewTimestamp"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_sm"
+            android:text="Hace 2 horas"
+            android:textAppearance="@style/TextAppearance.UniWay.Caption"
+            android:maxLines="1"
+            app:layout_constraintBottom_toBottomOf="@id/cardAvatar"
+            app:layout_constraintStart_toEndOf="@id/cardAvatar"
+            app:layout_constraintEnd_toStartOf="@id/textViewPostType" />
 
-            </LinearLayout>
+        <!-- Post Type Badge -->
+        <com.google.android.material.chip.Chip
+            android:id="@+id/textViewPostType"
+            style="@style/Widget.UniWay.Chip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="GENERAL"
+            android:textSize="@dimen/text_xs"
+            android:textStyle="bold"
+            android:visibility="visible"
+            app:chipMinHeight="24dp"
+            app:layout_constraintTop_toTopOf="@id/cardAvatar"
+            app:layout_constraintEnd_toEndOf="parent" />
 
-            <!-- Indicador de tipo de post -->
-            <TextView
-                android:id="@+id/textViewPostType"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="NOTICIA"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:textColor="@android:color/white"
-                android:background="@drawable/post_type_background"
-                android:padding="4dp"
-                android:visibility="gone" />
-
-        </LinearLayout>
-
-        <!-- Contenido del post -->
+        <!-- Content -->
         <TextView
             android:id="@+id/textViewContent"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_md"
             android:text="Contenido de la publicación aquí..."
-            android:textSize="14sp"
-            android:textColor="@color/text_primary"
-            android:layout_marginBottom="12dp" />
+            android:textAppearance="@style/TextAppearance.UniWay.Body1"
+            android:lineSpacingMultiplier="1.2"
+            app:layout_constraintTop_toBottomOf="@id/cardAvatar"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
 
-        <!-- Acciones del post -->
+        <!-- Divider -->
+        <View
+            android:id="@+id/divider"
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_marginTop="@dimen/spacing_md"
+            android:background="@color/divider"
+            app:layout_constraintTop_toBottomOf="@id/textViewContent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <!-- Action Buttons -->
         <LinearLayout
-            android:layout_width="match_parent"
+            android:id="@+id/layoutActions"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_sm"
             android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="start|center_vertical"
+            app:layout_constraintTop_toBottomOf="@id/divider"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/layoutAdminActions">
 
-            <!-- Botón de like -->
-            <LinearLayout
+            <!-- Like Button -->
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/layoutLike"
+                style="@style/Widget.MaterialComponents.Button.TextButton.Icon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:padding="8dp"
-                android:background="?android:attr/selectableItemBackground"
-                android:clickable="true">
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingStart="@dimen/spacing_xs"
+                android:paddingEnd="@dimen/spacing_sm"
+                android:paddingTop="@dimen/spacing_xxs"
+                android:paddingBottom="@dimen/spacing_xxs"
+                android:text="0"
+                android:textSize="@dimen/text_sm"
+                android:textColor="@color/text_secondary"
+                app:icon="@drawable/ic_thumb_up"
+                app:iconSize="@dimen/icon_sm"
+                app:iconTint="@color/like_inactive"
+                app:iconPadding="@dimen/spacing_xxs"
+                app:rippleColor="@color/success_container" />
 
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@android:drawable/btn_star_big_on"
-                    android:tint="@color/primary" />
-
-                <TextView
-                    android:id="@+id/textViewLikeCount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="12"
-                    android:textSize="12sp"
-                    android:textColor="@color/text_primary"
-                    android:layout_marginStart="4dp" />
-
-            </LinearLayout>
-
-            <!-- Botón de dislike -->
-            <LinearLayout
+            <!-- Dislike Button -->
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/layoutDislike"
+                style="@style/Widget.MaterialComponents.Button.TextButton.Icon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:padding="8dp"
-                android:background="?android:attr/selectableItemBackground"
-                android:clickable="true"
-                android:layout_marginStart="16dp">
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:layout_marginStart="@dimen/spacing_xxs"
+                android:paddingStart="@dimen/spacing_xs"
+                android:paddingEnd="@dimen/spacing_sm"
+                android:paddingTop="@dimen/spacing_xxs"
+                android:paddingBottom="@dimen/spacing_xxs"
+                android:text="0"
+                android:textSize="@dimen/text_sm"
+                android:textColor="@color/text_secondary"
+                app:icon="@drawable/ic_thumb_down"
+                app:iconSize="@dimen/icon_sm"
+                app:iconTint="@color/dislike_inactive"
+                app:iconPadding="@dimen/spacing_xxs"
+                app:rippleColor="@color/error_container" />
 
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@android:drawable/btn_star_big_off"
-                    android:tint="@android:color/darker_gray" />
-
-                <TextView
-                    android:id="@+id/textViewDislikeCount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="2"
-                    android:textSize="12sp"
-                    android:textColor="@android:color/darker_gray"
-                    android:layout_marginStart="4dp" />
-
-            </LinearLayout>
-
-            <!-- Botón de comentar -->
-            <LinearLayout
+            <!-- Comment Button -->
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/layoutComment"
+                style="@style/Widget.MaterialComponents.Button.TextButton.Icon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:padding="8dp"
-                android:background="?android:attr/selectableItemBackground"
-                android:clickable="true"
-                android:layout_marginStart="16dp">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@android:drawable/ic_menu_edit"
-                    android:tint="@color/primary" />
-
-                <TextView
-                    android:id="@+id/textViewCommentCount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="5"
-                    android:textSize="12sp"
-                    android:textColor="@color/text_primary"
-                    android:layout_marginStart="4dp" />
-
-            </LinearLayout>
-
-
-
-            <!-- Botones de administración (solo para admin/seguridad) -->
-            <LinearLayout
-                android:id="@+id/layoutAdminActions"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="horizontal"
-                android:gravity="end"
-                android:visibility="gone">
-
-                <ImageView
-                    android:id="@+id/imageViewEdit"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@android:drawable/ic_menu_edit"
-                    android:tint="@color/primary"
-                    android:background="?android:attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:padding="4dp" />
-
-                <ImageView
-                    android:id="@+id/imageViewDelete"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@android:drawable/ic_menu_delete"
-                    android:tint="@android:color/holo_red_dark"
-                    android:background="?android:attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:padding="4dp"
-                    android:layout_marginStart="8dp" />
-
-            </LinearLayout>
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:layout_marginStart="@dimen/spacing_xxs"
+                android:paddingStart="@dimen/spacing_xs"
+                android:paddingEnd="@dimen/spacing_sm"
+                android:paddingTop="@dimen/spacing_xxs"
+                android:paddingBottom="@dimen/spacing_xxs"
+                android:text="0"
+                android:textSize="@dimen/text_sm"
+                android:textColor="@color/text_secondary"
+                app:icon="@android:drawable/ic_menu_edit"
+                app:iconSize="@dimen/icon_sm"
+                app:iconTint="@color/primary"
+                app:iconPadding="@dimen/spacing_xxs"
+                app:rippleColor="@color/primary_container" />
 
         </LinearLayout>
 
-    </LinearLayout>
+        <!-- Admin Actions -->
+        <LinearLayout
+            android:id="@+id/layoutAdminActions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="end"
+            android:visibility="gone"
+            app:layout_constraintTop_toTopOf="@id/layoutActions"
+            app:layout_constraintBottom_toBottomOf="@id/layoutActions"
+            app:layout_constraintEnd_toEndOf="parent"
+            tools:visibility="visible">
+
+            <ImageView
+                android:id="@+id/imageViewEdit"
+                android:layout_width="@dimen/icon_lg"
+                android:layout_height="@dimen/icon_lg"
+                android:src="@android:drawable/ic_menu_edit"
+                android:tint="@color/primary"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="@dimen/spacing_xxs"
+                android:contentDescription="Editar" />
+
+            <ImageView
+                android:id="@+id/imageViewDelete"
+                android:layout_width="@dimen/icon_lg"
+                android:layout_height="@dimen/icon_lg"
+                android:layout_marginStart="@dimen/spacing_xs"
+                android:src="@android:drawable/ic_menu_delete"
+                android:tint="@color/error"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="@dimen/spacing_xxs"
+                android:contentDescription="Eliminar" />
+
+        </LinearLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </com.google.android.material.card.MaterialCardView>

@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import com.google.android.material.button.MaterialButton
 import androidx.recyclerview.widget.RecyclerView
 import com.universidad.uniway.R
 import com.universidad.uniway.data.Post
@@ -34,13 +35,9 @@ class PostAdapter(
         val textViewTimestamp: TextView = itemView.findViewById(R.id.textViewTimestamp)
         val textViewPostType: TextView = itemView.findViewById(R.id.textViewPostType)
         val textViewContent: TextView = itemView.findViewById(R.id.textViewContent)
-        val textViewLikeCount: TextView = itemView.findViewById(R.id.textViewLikeCount)
-        val textViewDislikeCount: TextView = itemView.findViewById(R.id.textViewDislikeCount)
-        val textViewCommentCount: TextView = itemView.findViewById(R.id.textViewCommentCount)
-        
-        val layoutLike: View = itemView.findViewById(R.id.layoutLike)
-        val layoutDislike: View = itemView.findViewById(R.id.layoutDislike)
-        val layoutComment: View = itemView.findViewById(R.id.layoutComment)
+        val buttonLike: MaterialButton = itemView.findViewById(R.id.layoutLike)
+        val buttonDislike: MaterialButton = itemView.findViewById(R.id.layoutDislike)
+        val buttonComment: MaterialButton = itemView.findViewById(R.id.layoutComment)
 
         val layoutAdminActions: View = itemView.findViewById(R.id.layoutAdminActions)
         
@@ -61,9 +58,9 @@ class PostAdapter(
         holder.textViewAuthor.text = post.authorName
         holder.textViewTimestamp.text = formatTimestamp(post.timestamp)
         holder.textViewContent.text = post.content
-        holder.textViewLikeCount.text = post.likeCount.toString()
-        holder.textViewDislikeCount.text = post.dislikeCount.toString()
-        holder.textViewCommentCount.text = post.commentCount.toString()
+        holder.buttonLike.text = post.likeCount.toString()
+        holder.buttonDislike.text = post.dislikeCount.toString()
+        holder.buttonComment.text = post.commentCount.toString()
 
         // Configurar tipo de post
         when (post.postType) {
@@ -101,15 +98,15 @@ class PostAdapter(
         }
         
         // Configurar likes/dislikes - Todos los usuarios pueden dar likes
-        holder.layoutLike.visibility = View.VISIBLE
-        holder.layoutDislike.visibility = View.VISIBLE
-        holder.layoutLike.isEnabled = true
-        holder.layoutDislike.isEnabled = true
+        holder.buttonLike.visibility = View.VISIBLE
+        holder.buttonDislike.visibility = View.VISIBLE
+        holder.buttonLike.isEnabled = true
+        holder.buttonDislike.isEnabled = true
 
         // Configurar click listeners
-        holder.layoutLike.setOnClickListener { onLikeClick(post) }
-        holder.layoutDislike.setOnClickListener { onDislikeClick(post) }
-        holder.layoutComment.setOnClickListener { onCommentClick(post) }
+        holder.buttonLike.setOnClickListener { onLikeClick(post) }
+        holder.buttonDislike.setOnClickListener { onDislikeClick(post) }
+        holder.buttonComment.setOnClickListener { onCommentClick(post) }
 
         holder.imageViewEdit.setOnClickListener { onEditClick(post) }
         holder.imageViewDelete.setOnClickListener { onDeleteClick(post) }
@@ -221,6 +218,10 @@ class PostAdapter(
         return false
     }
 }
+
+
+
+
 
 
 

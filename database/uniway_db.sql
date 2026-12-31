@@ -533,6 +533,36 @@ ALTER TABLE `teacher_recommendation_reactions`
 ALTER TABLE `student_teachers`
   ADD CONSTRAINT `student_teachers_ibfk_1` FOREIGN KEY (`student_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 
+-- ========================================================================
+-- CHAT AND FRIENDS SYSTEM - CHAT MESSAGES TABLE
+-- ========================================================================
+--
+-- Estructura de tabla para la tabla `chat_messages`
+-- Sistema de mensajería instantánea 1-a-1 entre amigos
+--
+CREATE TABLE `chat_messages` (
+  `id` varchar(36) NOT NULL COMMENT 'UUID del mensaje',
+  `sender_id` varchar(36) NOT NULL COMMENT 'ID del usuario que envía el mensaje',
+  `receiver_id` varchar(36) NOT NULL COMMENT 'ID del usuario que recibe el mensaje',
+  `content` TEXT NOT NULL COMMENT 'Contenido del mensaje (máximo 1000 caracteres)',
+  `sent_at` timestamp NOT NULL DEFAULT current_timestamp() COMMENT 'Timestamp de cuando se envió el mensaje',
+  `delivered_at` timestamp NULL DEFAULT NULL COMMENT 'Timestamp de cuando el mensaje fue entregado',
+  `read_at` timestamp NULL DEFAULT NULL COMMENT 'Timestamp de cuando el mensaje fue leído',
+  PRIMARY KEY (`id`),
+  KEY `idx_receiver_sent` (`receiver_id`, `sent_at` DESC) COMMENT 'Índice para obtener mensajes recibidos ordenados por fecha',
+  KEY `idx_conversation` (`sender_id`, `receiver_id`, `sent_at` DESC) COMMENT 'Índice para obtener mensajes de una conversación específica',
+  CONSTRAINT `chat_messages_sender_fk` FOREIGN KEY (`sender_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `chat_messages_receiver_fk` FOREIGN KEY (`receiver_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+COMMENT='Mensajes de chat entre amigos - Sistema de mensajería instantánea';
+
+-- ========================================================================
+-- ÍNDICES ADICIONALES PARA OPTIMIZACIÓN DE CONSULTAS
+-- ========================================================================
+-- Índice compuesto para consultas de mensajes no leídos
+-- Útil para obtener contadores de mensajes no leídos por conversación
+CREATE INDEX `idx_unread_messages` ON `chat_messages` (`receiver_id`, `read_at`, `sender_id`);
+
 --
 -- Filtros para la tabla `teacher_recommendation_reactions`
 --
