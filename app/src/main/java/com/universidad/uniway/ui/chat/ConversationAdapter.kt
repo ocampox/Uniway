@@ -90,10 +90,12 @@ class ConversationAdapter(
                     onConversationClick(conversation)
                 }
                 
-                // Load profile picture with caching (Task 32.1)
-                ImageLoader.loadProfilePicture(
+                // Cargar foto de perfil del amigo usando ProfileImageHelper
+                com.universidad.uniway.util.ProfileImageHelper.loadUserProfileImage(
+                    context = root.context,
                     imageView = imageViewAvatar,
-                    imageUrl = conversation.friendProfileUrl
+                    userId = conversation.friendId,
+                    defaultResId = com.universidad.uniway.R.drawable.ic_launcher_foreground
                 )
             }
         }

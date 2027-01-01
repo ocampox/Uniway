@@ -61,10 +61,12 @@ class FriendAdapter(
                 textViewName.text = friend.fullName
                 textViewProgram.text = friend.program ?: "Programa no especificado"
                 
-                // Load profile picture with caching (Task 32.1)
-                ImageLoader.loadProfilePicture(
+                // Cargar foto de perfil del amigo usando ProfileImageHelper
+                com.universidad.uniway.util.ProfileImageHelper.loadUserProfileImage(
+                    context = root.context,
                     imageView = imageViewAvatar,
-                    imageUrl = friend.profileImageUrl
+                    userId = friend.id,
+                    defaultResId = com.universidad.uniway.R.drawable.ic_launcher_foreground
                 )
                 
                 // Estado en línea (Requirement 3.2)

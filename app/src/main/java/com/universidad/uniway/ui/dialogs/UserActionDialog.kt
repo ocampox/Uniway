@@ -57,6 +57,14 @@ class UserActionDialog : DialogFragment() {
 
     private fun setupUI() {
         binding.textViewUserName.text = userName
+        
+        // Cargar foto de perfil del usuario usando ProfileImageHelper
+        com.universidad.uniway.util.ProfileImageHelper.loadUserProfileImage(
+            context = requireContext(),
+            imageView = binding.imageViewUserAvatar,
+            userId = userId,
+            defaultResId = R.drawable.ic_launcher_foreground
+        )
 
         // Configurar acciones
         binding.buttonSendMessage.setOnClickListener {

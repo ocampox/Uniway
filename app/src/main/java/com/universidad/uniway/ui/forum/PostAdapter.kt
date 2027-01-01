@@ -54,6 +54,14 @@ class PostAdapter(
     override fun onBindViewHolder(holder: PostViewHolder, position: Int) {
         val post = posts[position]
         
+        // Cargar foto de perfil del autor usando ProfileImageHelper
+        com.universidad.uniway.util.ProfileImageHelper.loadUserProfileImage(
+            context = holder.itemView.context,
+            imageView = holder.imageViewAvatar,
+            userId = post.authorId,
+            defaultResId = R.drawable.ic_launcher_foreground
+        )
+        
         // Configurar información básica
         holder.textViewAuthor.text = post.authorName
         holder.textViewTimestamp.text = formatTimestamp(post.timestamp)

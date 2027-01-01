@@ -49,16 +49,38 @@
                     android:textColor="@color/text_primary"
                     android:layout_marginBottom="16dp" />
 
-                <!-- Foto de perfil -->
-                <ImageView
-                    android:id="@+id/imageViewProfile"
-                    android:layout_width="100dp"
-                    android:layout_height="100dp"
+                <!-- Foto de perfil con botón de edición -->
+                <FrameLayout
+                    android:layout_width="120dp"
+                    android:layout_height="120dp"
                     android:layout_gravity="center"
-                    android:layout_marginBottom="16dp"
-                    android:src="@drawable/ic_launcher_foreground"
-                    android:background="@drawable/circle_background"
-                    android:scaleType="centerCrop" />
+                    android:layout_marginBottom="16dp">
+
+                    <ImageView
+                        android:id="@+id/imageViewProfile"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:src="@drawable/ic_launcher_foreground"
+                        android:background="@drawable/circle_background"
+                        android:scaleType="centerCrop"
+                        android:contentDescription="Foto de perfil" />
+
+                    <!-- Botón de edición (lápiz) -->
+                    <ImageButton
+                        android:id="@+id/buttonEditProfilePhoto"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_gravity="bottom|end"
+                        android:layout_marginEnd="4dp"
+                        android:layout_marginBottom="4dp"
+                        android:background="@drawable/edit_button_background"
+                        android:src="@drawable/ic_edit"
+                        android:padding="6dp"
+                        android:scaleType="centerInside"
+                        android:contentDescription="Editar foto de perfil"
+                        android:elevation="4dp" />
+
+                </FrameLayout>
 
                 <!-- Información del usuario -->
                 <com.google.android.material.textfield.TextInputLayout
@@ -232,6 +254,29 @@
                         android:text="Programa Académico"
                         android:textSize="12sp"
                         android:textColor="@color/text_white" />
+
+                    <!-- Imagen del carnet (si fue adjuntada) -->
+                    <ImageView
+                        android:id="@+id/imageViewCardPhoto"
+                        android:layout_width="match_parent"
+                        android:layout_height="200dp"
+                        android:layout_marginTop="16dp"
+                        android:scaleType="centerCrop"
+                        android:background="@drawable/rounded_corners"
+                        android:visibility="gone"
+                        android:contentDescription="Foto del carnet estudiantil" />
+
+                    <!-- Texto informativo cuando no hay imagen -->
+                    <TextView
+                        android:id="@+id/textViewNoCardImage"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="No se ha adjuntado imagen del carnet"
+                        android:textSize="12sp"
+                        android:textColor="@color/text_white"
+                        android:gravity="center"
+                        android:alpha="0.7" />
 
                 </LinearLayout>
 

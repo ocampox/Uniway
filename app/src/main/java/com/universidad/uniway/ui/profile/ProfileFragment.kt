@@ -20,6 +20,8 @@ import com.universidad.uniway.data.UserRole
 import com.universidad.uniway.databinding.FragmentProfileBinding
 import com.universidad.uniway.ui.ViewModelFactory
 import kotlinx.coroutines.launch
+import com.yalantis.ucrop.UCrop
+import java.io.File
 
 class ProfileFragment : Fragment() {
 
@@ -30,17 +32,71 @@ class ProfileFragment : Fragment() {
         ViewModelProvider(this, ViewModelFactory(requireContext()))[ProfileViewModel::class.java]
     }
     
-    // Launcher para seleccionar imagen
-    private val imagePickerLauncher = registerForActivityResult(
+    // Launcher para seleccionar imagen del carnet
+    private val cardImagePickerLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             val data: Intent? = result.data
             data?.data?.let { uri ->
-                // Aquí puedes procesar la imagen seleccionada
-                Toast.makeText(context, "Imagen del carnet seleccionada", Toast.LENGTH_SHORT).show()
-                // En una aplicación real, aquí subirías la imagen al servidor
+                // Abrir editor de recorte de imagen para el carnet
+                startCropActivity(uri, isProfilePhoto = false)
             }
+        }
+    }
+    
+    // Launcher para seleccionar foto de perfil
+    private val profileImagePickerLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val data: Intent? = result.data
+            data?.data?.let { uri ->
+                // Abrir editor de recorte de imagen
+                startCropActivity(uri, isProfilePhoto = true)
+            }
+        }
+    }
+    
+    // Launcher para el resultado del recorte de foto de perfil
+    private val profileCropLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val resultUri = com.yalantis.ucrop.UCrop.getOutput(result.data!!)
+            resultUri?.let { uri ->
+                // Mostrar la foto de perfil recortada
+                displayProfileImage(uri)
+                
+                // Guardar la URI de la foto de perfil
+                saveProfileImageUri(uri)
+                
+                Toast.makeText(context, "Foto de perfil guardada", Toast.LENGTH_SHORT).show()
+            }
+        } else if (result.resultCode == com.yalantis.ucrop.UCrop.RESULT_ERROR) {
+            val cropError = com.yalantis.ucrop.UCrop.getError(result.data!!)
+            Toast.makeText(context, "Error al recortar imagen: ${cropError?.message}", Toast.LENGTH_SHORT).show()
+        }
+    }
+    
+    // Launcher para el resultado del recorte de imagen del carnet
+    private val cardCropLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val resultUri = com.yalantis.ucrop.UCrop.getOutput(result.data!!)
+            resultUri?.let { uri ->
+                // Mostrar la imagen del carnet recortada
+                displayCardImage(uri)
+                
+                // Guardar la URI de la imagen del carnet
+                saveCardImageUri(uri)
+                
+                Toast.makeText(context, "Imagen del carnet guardada", Toast.LENGTH_SHORT).show()
+            }
+        } else if (result.resultCode == com.yalantis.ucrop.UCrop.RESULT_ERROR) {
+            val cropError = com.yalantis.ucrop.UCrop.getError(result.data!!)
+            Toast.makeText(context, "Error al recortar imagen: ${cropError?.message}", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -98,6 +154,10 @@ class ProfileFragment : Fragment() {
             selectCardImage()
         }
         
+        binding.buttonEditProfilePhoto.setOnClickListener {
+            selectProfileImage()
+        }
+        
         binding.buttonLogout.setOnClickListener {
             logout()
         }
@@ -142,6 +202,12 @@ class ProfileFragment : Fragment() {
         binding.textViewStudentId.text = "ID: ${user.studentId}"
         binding.textViewProgram.text = user.program
         
+        // Cargar imagen del carnet si existe
+        loadSavedCardImage()
+        
+        // Cargar foto de perfil si existe
+        loadSavedProfileImage()
+        
         android.util.Log.d("ProfileFragment", "UI updated successfully for user: ${user.email}")
     }
 
@@ -162,7 +228,246 @@ class ProfileFragment : Fragment() {
     private fun selectCardImage() {
         val intent = Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
         intent.type = "image/*"
-        imagePickerLauncher.launch(intent)
+        cardImagePickerLauncher.launch(intent)
+    }
+    
+    /**
+     * Abre el selector de imágenes para la foto de perfil.
+     */
+    private fun selectProfileImage() {
+        val intent = Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+        intent.type = "image/*"
+        profileImagePickerLauncher.launch(intent)
+    }
+    
+    /**
+     * Inicia la actividad de recorte de imagen (uCrop).
+     */
+    private fun startCropActivity(sourceUri: Uri, isProfilePhoto: Boolean) {
+        try {
+            // Crear archivo temporal para la imagen recortada
+            val timeStamp = System.currentTimeMillis()
+            val fileName = if (isProfilePhoto) "profile_$timeStamp.jpg" else "card_$timeStamp.jpg"
+            val destinationUri = Uri.fromFile(java.io.File(requireContext().cacheDir, fileName))
+            
+            val uCrop = com.yalantis.ucrop.UCrop.of(sourceUri, destinationUri)
+            
+            if (isProfilePhoto) {
+                // Foto de perfil: recorte cuadrado 1:1 (circular)
+                uCrop.withAspectRatio(1f, 1f)
+                    .withMaxResultSize(500, 500)
+                    .withOptions(getUCropOptions("Ajustar Foto de Perfil"))
+                
+                profileCropLauncher.launch(uCrop.getIntent(requireContext()))
+            } else {
+                // Imagen del carnet: recorte libre o 16:10
+                uCrop.withAspectRatio(16f, 10f)
+                    .withMaxResultSize(1000, 625)
+                    .withOptions(getUCropOptions("Ajustar Imagen del Carnet"))
+                
+                cardCropLauncher.launch(uCrop.getIntent(requireContext()))
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("ProfileFragment", "Error starting crop activity", e)
+            Toast.makeText(context, "Error al abrir editor de imagen", Toast.LENGTH_SHORT).show()
+        }
+    }
+    
+    /**
+     * Configuración de opciones para uCrop.
+     */
+    private fun getUCropOptions(title: String): UCrop.Options {
+        val options = UCrop.Options()
+        
+        // Colores de la interfaz
+        options.setToolbarColor(requireContext().getColor(R.color.primary))
+        options.setStatusBarColor(requireContext().getColor(R.color.primary_dark))
+        options.setActiveControlsWidgetColor(requireContext().getColor(R.color.primary))
+        options.setToolbarWidgetColor(requireContext().getColor(android.R.color.white))
+        
+        // Título
+        options.setToolbarTitle(title)
+        
+        // Configuración de recorte
+        options.setCompressionQuality(90)
+        options.setCompressionFormat(android.graphics.Bitmap.CompressFormat.JPEG)
+        
+        // Permitir recorte libre
+        options.setFreeStyleCropEnabled(true)
+        
+        // Controles visuales
+        options.setHideBottomControls(false)
+        options.setShowCropGrid(true)
+        options.setShowCropFrame(true)
+        
+        return options
+    }
+    
+    /**
+     * Muestra la imagen del carnet en el ImageView.
+     */
+    private fun displayCardImage(uri: Uri) {
+        binding.imageViewCardPhoto.setImageURI(uri)
+        binding.imageViewCardPhoto.visibility = View.VISIBLE
+        binding.textViewNoCardImage.visibility = View.GONE
+    }
+    
+    /**
+     * Guarda la URI de la imagen del carnet en SharedPreferences.
+     */
+    private fun saveCardImageUri(uri: Uri) {
+        try {
+            val tokenManager = com.universidad.uniway.network.TokenManager(requireContext())
+            val userId = tokenManager.getUserId() ?: return
+            
+            val prefs = requireContext().getSharedPreferences("uniway_prefs", android.content.Context.MODE_PRIVATE)
+            prefs.edit().putString("card_image_uri_$userId", uri.toString()).apply()
+            
+            // Dar permisos persistentes a la URI para que no se pierda al reiniciar
+            requireContext().contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
+        } catch (e: Exception) {
+            android.util.Log.e("ProfileFragment", "Error saving card image URI", e)
+        }
+    }
+    
+    /**
+     * Carga la imagen del carnet guardada si existe.
+     */
+    private fun loadSavedCardImage() {
+        try {
+            val tokenManager = com.universidad.uniway.network.TokenManager(requireContext())
+            val userId = tokenManager.getUserId()
+            
+            if (userId == null) {
+                binding.imageViewCardPhoto.visibility = View.GONE
+                binding.textViewNoCardImage.visibility = View.VISIBLE
+                return
+            }
+            
+            val prefs = requireContext().getSharedPreferences("uniway_prefs", android.content.Context.MODE_PRIVATE)
+            val uriString = prefs.getString("card_image_uri_$userId", null)
+            
+            if (uriString != null) {
+                val uri = Uri.parse(uriString)
+                try {
+                    // Verificar que la URI todavía es accesible
+                    requireContext().contentResolver.openInputStream(uri)?.close()
+                    binding.imageViewCardPhoto.setImageURI(uri)
+                    binding.imageViewCardPhoto.visibility = View.VISIBLE
+                    binding.textViewNoCardImage.visibility = View.GONE
+                } catch (e: Exception) {
+                    // La URI ya no es válida, eliminarla
+                    android.util.Log.w("ProfileFragment", "Card image URI no longer valid, removing", e)
+                    prefs.edit().remove("card_image_uri_$userId").apply()
+                    binding.imageViewCardPhoto.visibility = View.GONE
+                    binding.textViewNoCardImage.visibility = View.VISIBLE
+                }
+            } else {
+                // No hay imagen guardada
+                binding.imageViewCardPhoto.visibility = View.GONE
+                binding.textViewNoCardImage.visibility = View.VISIBLE
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("ProfileFragment", "Error loading saved card image", e)
+            binding.imageViewCardPhoto.visibility = View.GONE
+            binding.textViewNoCardImage.visibility = View.VISIBLE
+        }
+    }
+    
+    /**
+     * Muestra la foto de perfil en el ImageView circular.
+     */
+    private fun displayProfileImage(uri: Uri) {
+        binding.imageViewProfile.setImageURI(uri)
+    }
+    
+    /**
+     * Guarda la URI de la foto de perfil en SharedPreferences.
+     */
+    private fun saveProfileImageUri(uri: Uri) {
+        try {
+            val tokenManager = com.universidad.uniway.network.TokenManager(requireContext())
+            val userId = tokenManager.getUserId() ?: return
+            
+            val prefs = requireContext().getSharedPreferences("uniway_prefs", android.content.Context.MODE_PRIVATE)
+            prefs.edit().putString("profile_image_uri_$userId", uri.toString()).apply()
+            
+            // Dar permisos persistentes a la URI
+            requireContext().contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
+        } catch (e: Exception) {
+            android.util.Log.e("ProfileFragment", "Error saving profile image URI", e)
+        }
+    }
+    
+    /**
+     * Carga la foto de perfil guardada si existe.
+     */
+    private fun loadSavedProfileImage() {
+        try {
+            val tokenManager = com.universidad.uniway.network.TokenManager(requireContext())
+            val userId = tokenManager.getUserId()
+            
+            if (userId == null) {
+                return // Mantener imagen por defecto
+            }
+            
+            val prefs = requireContext().getSharedPreferences("uniway_prefs", android.content.Context.MODE_PRIVATE)
+            val uriString = prefs.getString("profile_image_uri_$userId", null)
+            
+            if (uriString != null) {
+                val uri = Uri.parse(uriString)
+                try {
+                    // Verificar que la URI todavía es accesible
+                    requireContext().contentResolver.openInputStream(uri)?.close()
+                    binding.imageViewProfile.setImageURI(uri)
+                } catch (e: Exception) {
+                    // La URI ya no es válida, eliminarla y mantener imagen por defecto
+                    android.util.Log.w("ProfileFragment", "Profile image URI no longer valid, removing", e)
+                    prefs.edit().remove("profile_image_uri_$userId").apply()
+                }
+            }
+            // Si no hay imagen guardada, se mantiene la imagen por defecto del layout
+        } catch (e: Exception) {
+            android.util.Log.e("ProfileFragment", "Error loading saved profile image", e)
+            // Si hay error, se mantiene la imagen por defecto
+        }
+    }
+    
+    /**
+     * Obtiene la URI de la foto de perfil del usuario actual.
+     * Método público para ser usado desde otros fragmentos.
+     */
+    companion object {
+        fun getProfileImageUri(context: android.content.Context): Uri? {
+            return try {
+                val tokenManager = com.universidad.uniway.network.TokenManager(context)
+                val userId = tokenManager.getUserId() ?: return null
+                
+                val prefs = context.getSharedPreferences("uniway_prefs", android.content.Context.MODE_PRIVATE)
+                val uriString = prefs.getString("profile_image_uri_$userId", null)
+                
+                if (uriString != null) Uri.parse(uriString) else null
+            } catch (e: Exception) {
+                null
+            }
+        }
+        
+        fun getUserProfileImageUri(context: android.content.Context, userId: String): Uri? {
+            return try {
+                val prefs = context.getSharedPreferences("uniway_prefs", android.content.Context.MODE_PRIVATE)
+                val uriString = prefs.getString("profile_image_uri_$userId", null)
+                
+                if (uriString != null) Uri.parse(uriString) else null
+            } catch (e: Exception) {
+                null
+            }
+        }
     }
     
     private fun logout() {

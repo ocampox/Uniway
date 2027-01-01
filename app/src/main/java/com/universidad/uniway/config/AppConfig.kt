@@ -32,7 +32,8 @@ object AppConfig {
      */
     private object Development {
         // Para emulador Android: 10.0.2.2 mapea a localhost del host
-        const val HOST = "10.0.2.2"
+        // Para dispositivo físico: cambiar a tu IP local (ej: 192.168.1.105)
+        const val HOST = "192.168.1.11"  // 👈 CAMBIAR AQUÍ por tu IP local
         const val PORT = 8080
         const val PROTOCOL_HTTP = "http"
         const val PROTOCOL_WS = "ws"

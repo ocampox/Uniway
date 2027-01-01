@@ -28,24 +28,16 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent">
 
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardAvatar"
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/imageViewAvatar"
                 android:layout_width="@dimen/avatar_lg"
                 android:layout_height="@dimen/avatar_lg"
-                app:cardCornerRadius="@dimen/radius_full"
-                app:cardElevation="0dp"
+                android:src="@drawable/ic_launcher_foreground"
+                android:scaleType="centerCrop"
+                android:contentDescription="Avatar del amigo"
+                app:shapeAppearanceOverlay="@style/CircleImageView"
                 app:strokeWidth="2dp"
-                app:strokeColor="@color/primary_light">
-
-                <ImageView
-                    android:id="@+id/imageViewAvatar"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:src="@drawable/ic_launcher_foreground"
-                    android:scaleType="centerCrop"
-                    android:contentDescription="Avatar del amigo" />
-
-            </com.google.android.material.card.MaterialCardView>
+                app:strokeColor="@color/primary_light" />
 
             <!-- Online Indicator -->
             <View

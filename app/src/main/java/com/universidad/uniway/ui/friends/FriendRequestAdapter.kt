@@ -54,10 +54,12 @@ class FriendRequestAdapter(
                 // Fecha de envío (Requirement 2.6)
                 textViewDate.text = formatRequestDate(request.createdAt)
                 
-                // Load profile picture with caching (Task 32.1)
-                ImageLoader.loadProfilePicture(
+                // Cargar foto de perfil del remitente usando ProfileImageHelper
+                com.universidad.uniway.util.ProfileImageHelper.loadUserProfileImage(
+                    context = root.context,
                     imageView = imageViewAvatar,
-                    imageUrl = request.senderProfileImageUrl
+                    userId = request.senderId,
+                    defaultResId = com.universidad.uniway.R.drawable.ic_launcher_foreground
                 )
                 
                 // Botón Aceptar (Requirement 2.3, Task 33.3)
