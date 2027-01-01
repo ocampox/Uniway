@@ -173,6 +173,23 @@ public class FriendController {
         }
     }
 
+    @DeleteMapping("/request/{requestId}")
+    @Operation(summary = "Cancelar solicitud de amistad enviada")
+    public ResponseEntity<?> cancelFriendRequest(
+            @PathVariable String requestId,
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestHeader(value = "User-Id", required = false) String userIdHeader) {
+        try {
+            String userId = authHeaderResolver.resolveUserId(authHeader, userIdHeader);
+            friendService.cancelFriendRequest(requestId, userId);
+            return ResponseEntity.ok(Map.of("message", "Solicitud cancelada exitosamente"));
+        } catch (AuthHeaderResolver.UnauthorizedException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", e.getMessage()));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
     @GetMapping
     @Operation(summary = "Obtener lista de amigos")
     public ResponseEntity<?> getFriends(

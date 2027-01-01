@@ -109,6 +109,53 @@ class FriendRepository(
         }
     }
 
+    suspend fun cancelFriendRequest(requestId: String): Result<Unit> {
+        return withContext(Dispatchers.IO) {
+            try {
+                val response = apiService.cancelFriendRequest(authHeader, requestId, userIdHeader)
+                if (response.isSuccessful) {
+                    Result.success(Unit)
+                } else {
+                    Result.failure(Exception("Error canceling friend request: ${response.code()}"))
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Exception canceling friend request", e)
+                Result.failure(e)
+            }
+        }
+    }
+
+    suspend fun cancelFriendRequestByReceiverId(receiverId: String): Result<Unit> {
+        return withContext(Dispatchers.IO) {
+            try {
+                // Obtener el estado de amistad, que incluye el requestId si hay solicitud pendiente
+                val statusResponse = apiService.getFriendshipStatus(authHeader, receiverId, userIdHeader)
+                
+                if (statusResponse.isSuccessful && statusResponse.body() != null) {
+                    val status = statusResponse.body()!!
+                    val requestId = status.requestId
+                    
+                    if (requestId != null) {
+                        // Cancelar la solicitud usando el requestId
+                        val cancelResponse = apiService.cancelFriendRequest(authHeader, requestId, userIdHeader)
+                        if (cancelResponse.isSuccessful) {
+                            Result.success(Unit)
+                        } else {
+                            Result.failure(Exception("Error canceling friend request: ${cancelResponse.code()}"))
+                        }
+                    } else {
+                        Result.failure(Exception("No hay solicitud pendiente para cancelar"))
+                    }
+                } else {
+                    Result.failure(Exception("Error getting friendship status: ${statusResponse.code()}"))
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Exception canceling friend request by receiver ID", e)
+                Result.failure(e)
+            }
+        }
+    }
+
     suspend fun getFriends(): Result<List<Friend>> {
         return withContext(Dispatchers.IO) {
             try {

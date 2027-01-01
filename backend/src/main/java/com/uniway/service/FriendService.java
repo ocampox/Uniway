@@ -558,6 +558,37 @@ public class FriendService {
     }
     
     /**
+     * Cancela una solicitud de amistad enviada por el usuario
+     * 
+     * @param requestId ID de la solicitud a cancelar
+     * @param userId ID del usuario que cancela (debe ser el emisor)
+     * @throws RuntimeException si la solicitud no existe o el usuario no es el emisor
+     */
+    public void cancelFriendRequest(String requestId, String userId) {
+        System.out.println("=== DEBUG: cancelFriendRequest ===");
+        System.out.println("Request ID: " + requestId + ", User ID: " + userId);
+        
+        // Buscar la solicitud y verificar que el usuario es el emisor
+        Optional<FriendRequest> requestOpt = 
+            friendRequestRepository.findByIdAndSenderId(requestId, userId);
+        if (!requestOpt.isPresent()) {
+            throw new RuntimeException("Solicitud de amistad no encontrada o no tienes permiso para cancelarla");
+        }
+        
+        FriendRequest friendRequest = requestOpt.get();
+        
+        // Verificar que la solicitud está pendiente
+        if (!friendRequest.isPending()) {
+            throw new RuntimeException("Esta solicitud ya fue procesada anteriormente");
+        }
+        
+        // Eliminar la solicitud
+        friendRequestRepository.delete(friendRequest);
+        
+        System.out.println("Solicitud cancelada: " + requestId);
+    }
+    
+    /**
      * Convierte un User a UserDto
      */
     private UserDto convertUserToDto(User user) {

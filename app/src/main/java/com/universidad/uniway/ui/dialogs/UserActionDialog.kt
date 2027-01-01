@@ -76,7 +76,7 @@ class UserActionDialog : DialogFragment() {
         }
 
         binding.buttonCancelRequest.setOnClickListener {
-            safeDismiss()
+            cancelFriendRequest()
         }
 
         binding.buttonAcceptRequest.setOnClickListener {
@@ -170,6 +170,10 @@ class UserActionDialog : DialogFragment() {
 
     private fun rejectFriendRequest() {
         viewModel.rejectFriendRequestByUserId(userId)
+    }
+
+    private fun cancelFriendRequest() {
+        viewModel.cancelFriendRequestByUserId(userId)
     }
 
     private fun safeDismiss() {

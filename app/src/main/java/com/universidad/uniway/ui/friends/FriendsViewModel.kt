@@ -205,6 +205,30 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
     }
 
     /**
+     * Cancela una solicitud de amistad enviada.
+     */
+    fun cancelFriendRequest(requestId: String) {
+        viewModelScope.launch {
+            _isLoading.value = true
+
+            val result = friendRepository.cancelFriendRequest(requestId)
+            result.onSuccess {
+                Log.d(TAG, "Friend request canceled: $requestId")
+                _successMessage.value = "Solicitud cancelada"
+                _friendshipStatus.value = com.universidad.uniway.data.model.FriendshipStatus.NONE
+                
+                // Recargar solicitudes si estamos en la pantalla de solicitudes
+                loadFriendRequests()
+            }.onFailure { exception ->
+                Log.e(TAG, "Error canceling friend request", exception)
+                _error.value = "Error al cancelar solicitud: ${exception.message}"
+            }
+
+            _isLoading.value = false
+        }
+    }
+
+    /**
      * Elimina un amigo.
      * Requirement 3.4
      */
@@ -412,6 +436,29 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
             }.onFailure { exception ->
                 Log.e(TAG, "Error getting friend requests", exception)
                 _error.value = "Error al obtener solicitudes: ${exception.message}"
+            }
+
+            _isLoading.value = false
+        }
+    }
+
+    /**
+     * Cancela una solicitud de amistad enviada por userId del receptor.
+     */
+    fun cancelFriendRequestByUserId(receiverId: String) {
+        viewModelScope.launch {
+            _isLoading.value = true
+
+            // Obtener solicitudes enviadas para encontrar el requestId
+            val result = friendRepository.cancelFriendRequestByReceiverId(receiverId)
+            result.onSuccess {
+                Log.d(TAG, "Friend request canceled to $receiverId")
+                _successMessage.value = "Solicitud cancelada"
+                // Actualizar estado de amistad
+                _friendshipStatus.value = com.universidad.uniway.data.model.FriendshipStatus.NONE
+            }.onFailure { exception ->
+                Log.e(TAG, "Error canceling friend request", exception)
+                _error.value = "Error al cancelar solicitud: ${exception.message}"
             }
 
             _isLoading.value = false

@@ -210,6 +210,13 @@ interface ApiService {
         @Header("User-Id") currentUserId: String? = null
     ): Response<Map<String, String>>
 
+    @DELETE("friends/request/{requestId}")
+    suspend fun cancelFriendRequest(
+        @Header("Authorization") token: String,
+        @Path("requestId") requestId: String,
+        @Header("User-Id") currentUserId: String? = null
+    ): Response<Map<String, String>>
+
     @GET("friends")
     suspend fun getFriends(
         @Header("Authorization") token: String,
