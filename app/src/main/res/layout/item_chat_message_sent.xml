@@ -24,24 +24,17 @@
             app:cardElevation="@dimen/elevation_xs"
             app:strokeWidth="0dp">
 
-            <LinearLayout
+            <!-- Message Content -->
+            <TextView
+                android:id="@+id/textViewMessage"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="@dimen/spacing_sm">
-
-                <!-- Message Content -->
-                <TextView
-                    android:id="@+id/textViewMessage"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Mensaje enviado por mi"
-                    android:textAppearance="@style/TextAppearance.UniWay.Body1"
-                    android:textColor="@color/on_primary"
-                    android:lineSpacingMultiplier="1.2"
-                    tools:text="Este es un mensaje de ejemplo que puede ser más largo y ocupar varias líneas" />
-
-            </LinearLayout>
+                android:padding="@dimen/spacing_sm"
+                android:text="Mensaje enviado por mi"
+                android:textAppearance="@style/TextAppearance.UniWay.Body1"
+                android:textColor="@color/on_primary"
+                android:lineSpacingMultiplier="1.2"
+                tools:text="Este es un mensaje de ejemplo que puede ser más largo y ocupar varias líneas" />
 
         </com.google.android.material.card.MaterialCardView>
 
