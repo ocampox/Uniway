@@ -4,7 +4,10 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="@dimen/spacing_xs">
+    android:paddingStart="@dimen/spacing_xs"
+    android:paddingEnd="@dimen/spacing_xs"
+    android:paddingTop="2dp"
+    android:paddingBottom="2dp">
 
     <!-- Message Container aligned to left -->
     <LinearLayout
@@ -66,11 +69,14 @@
                     android:id="@+id/textViewMessage"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:padding="@dimen/spacing_sm"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
                     android:text="Mensaje recibido"
                     android:textAppearance="@style/TextAppearance.UniWay.Body1"
                     android:textColor="@color/text_primary"
-                    android:lineSpacingMultiplier="1.2"
+                    android:lineSpacingMultiplier="1.1"
                     tools:text="Este es un mensaje recibido que puede ser más largo" />
 
             </com.google.android.material.card.MaterialCardView>
