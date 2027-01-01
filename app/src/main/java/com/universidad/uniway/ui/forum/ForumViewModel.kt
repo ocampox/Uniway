@@ -76,9 +76,10 @@ class ForumViewModel(private val context: Context) : ViewModel() {
                         val posts = result.data.map { postResponse ->
                             android.util.Log.d("ForumViewModel", "Post: ${postResponse.authorName} - ${postResponse.content.take(50)}...")
                             apiRepository.convertToPost(postResponse)
-                        }
+                        }.sortedByDescending { it.timestamp }  // Ordenar por fecha descendente (más recientes primero)
+                        
+                        android.util.Log.d("ForumViewModel", "Posts convertidos y ordenados: ${posts.size}")
                         _posts.value = posts
-                        android.util.Log.d("ForumViewModel", "Posts convertidos y asignados: ${posts.size}")
                         
                         // Limpiar mensaje de error si la carga fue exitosa
                         _errorMessage.value = null
