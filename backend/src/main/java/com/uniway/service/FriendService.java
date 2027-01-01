@@ -12,6 +12,7 @@ import com.uniway.repository.FriendshipRepository;
 import com.uniway.repository.UserOnlineStatusRepository;
 import com.uniway.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,6 +60,9 @@ public class FriendService {
     
     @Autowired(required = false)
     private OnlineStatusService onlineStatusService;
+    
+    @Autowired(required = false)
+    private SimpMessagingTemplate messagingTemplate;
     
     private static final int REQUEST_EXPIRATION_DAYS = 30;
     
@@ -181,6 +185,25 @@ public class FriendService {
         friendshipRepository.save(friendship);
         
         System.out.println("Amistad creada con ID: " + friendship.getId());
+        
+        // Enviar notificación WebSocket al emisor de la solicitud
+        if (messagingTemplate != null) {
+            try {
+                messagingTemplate.convertAndSendToUser(
+                    friendRequest.getSenderId(),
+                    "/queue/friend-request-accepted",
+                    new FriendRequestAcceptedNotification(
+                        requestId,
+                        friendRequest.getSenderId(),
+                        friendRequest.getReceiverId(),
+                        userId
+                    )
+                );
+                System.out.println("Notificación WebSocket enviada al usuario: " + friendRequest.getSenderId());
+            } catch (Exception e) {
+                System.err.println("Error enviando notificación WebSocket: " + e.getMessage());
+            }
+        }
         
         return convertToResponseDto(friendRequest);
     }

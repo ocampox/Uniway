@@ -11,6 +11,8 @@ import com.universidad.uniway.data.model.FriendRequest
 import com.universidad.uniway.data.repository.FriendRepository
 import com.universidad.uniway.network.ApiClient
 import com.universidad.uniway.network.TokenManager
+import com.universidad.uniway.network.websocket.FriendRequestAcceptedListener
+import com.universidad.uniway.network.websocket.WebSocketManager
 import kotlinx.coroutines.launch
 
 /**
@@ -78,6 +80,18 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
     private var currentSearchQuery: String = ""
     private var isInitialized = false
 
+    // WebSocket listener para notificaciones de solicitudes aceptadas
+    private var webSocketManager: WebSocketManager? = null
+    
+    private val friendRequestAcceptedListener = object : FriendRequestAcceptedListener {
+        override fun onFriendRequestAccepted(requestId: String, receiverId: String) {
+            Log.d(TAG, "Friend request accepted notification received: $requestId")
+            // Refrescar las listas para quitar la solicitud enviada y agregar el amigo
+            loadSentFriendRequests()
+            loadFriends()
+        }
+    }
+
     /**
      * Inicializa los datos. Llamar desde onViewCreated del Fragment.
      */
@@ -87,6 +101,19 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
             loadFriends()
             loadFriendRequests()
             loadSentFriendRequests()
+            
+            // Conectar al WebSocket para recibir notificaciones
+            try {
+                val token = tokenManager.getToken().orEmpty()
+                val userId = tokenManager.getUserId().orEmpty()
+                if (token.isNotBlank() && userId.isNotBlank()) {
+                    webSocketManager = WebSocketManager.getInstance(token, userId)
+                    webSocketManager?.addFriendRequestAcceptedListener(friendRequestAcceptedListener)
+                    Log.d(TAG, "WebSocket listener registered for friend request notifications")
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Error registering WebSocket listener", e)
+            }
         }
     }
 
@@ -497,5 +524,14 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
 
             _isLoading.value = false
         }
+    }
+    
+    /**
+     * Limpia los recursos del ViewModel, incluyendo el listener de WebSocket
+     */
+    override fun onCleared() {
+        super.onCleared()
+        webSocketManager?.removeFriendRequestAcceptedListener(friendRequestAcceptedListener)
+        Log.d(TAG, "WebSocket listener unregistered")
     }
 }

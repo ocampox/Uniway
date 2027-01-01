@@ -88,6 +88,7 @@ class WebSocketManager(
     private val typingListeners = CopyOnWriteArrayList<TypingListener>()
     private val connectionListeners = CopyOnWriteArrayList<ConnectionListener>()
     private val onlineStatusListeners = CopyOnWriteArrayList<OnlineStatusListener>()
+    private val friendRequestAcceptedListeners = CopyOnWriteArrayList<FriendRequestAcceptedListener>()
 
     private var lastTypingEventTime = 0L
     private var typingEventDisposable: Disposable? = null
@@ -235,6 +236,30 @@ class WebSocketManager(
         }
     }
 
+    private fun subscribeToFriendRequestAccepted() {
+        stompClient?.let { client ->
+            client.topic("/user/queue/friend-request-accepted")
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(
+                    { message ->
+                        try {
+                            val notification = gson.fromJson(
+                                message.payload,
+                                FriendRequestAcceptedNotification::class.java
+                            )
+                            Log.d(TAG, "Friend request accepted notification: ${notification.requestId}")
+                            notifyFriendRequestAccepted(notification.requestId, notification.receiverId)
+                        } catch (e: Exception) {
+                            Log.e(TAG, "Error parsing friend request accepted notification", e)
+                        }
+                    },
+                    { error -> Log.e(TAG, "Error in friend request accepted subscription", error) }
+                )
+                .also { compositeDisposable.add(it) }
+        }
+    }
+
     fun sendMessage(receiverId: String, content: String, tempId: String? = null): Boolean {
         if (!isConnected) {
             Log.w(TAG, "Cannot send message: not connected")
@@ -357,6 +382,7 @@ class WebSocketManager(
                 subscribeToTypingEvents()
                 subscribeToOnlineStatus()
                 subscribeToErrors()
+                subscribeToFriendRequestAccepted()
                 startHeartbeatLoop()
 
                 notifyConnected()
@@ -460,6 +486,14 @@ class WebSocketManager(
         onlineStatusListeners.remove(listener)
     }
 
+    fun addFriendRequestAcceptedListener(listener: FriendRequestAcceptedListener) {
+        friendRequestAcceptedListeners.addIfAbsent(listener)
+    }
+
+    fun removeFriendRequestAcceptedListener(listener: FriendRequestAcceptedListener) {
+        friendRequestAcceptedListeners.remove(listener)
+    }
+
     private fun notifyMessageReceived(message: ChatMessage) {
         messageListeners.forEach { it.onMessageReceived(message) }
     }
@@ -478,6 +512,10 @@ class WebSocketManager(
 
     private fun notifyConnectionError(error: Throwable) {
         connectionListeners.forEach { it.onError(error) }
+    }
+
+    private fun notifyFriendRequestAccepted(requestId: String, receiverId: String) {
+        friendRequestAcceptedListeners.forEach { it.onFriendRequestAccepted(requestId, receiverId) }
     }
 
     fun isConnected(): Boolean = isConnected
@@ -501,6 +539,10 @@ interface ConnectionListener {
 
 interface OnlineStatusListener {
     fun onOnlineStatusChanged(userId: String, isOnline: Boolean, lastSeen: LocalDateTime?)
+}
+
+interface FriendRequestAcceptedListener {
+    fun onFriendRequestAccepted(requestId: String, receiverId: String)
 }
 
 private data class TypingIndicatorPayload(
