@@ -75,16 +75,25 @@ class ForumFragment : Fragment() {
 
     private fun setupObservers() {
         viewModel.posts.observe(viewLifecycleOwner, Observer { posts ->
+            android.util.Log.d("ForumFragment", "Observer: posts actualizados, cantidad: ${posts.size}")
             postAdapter.updatePosts(posts)
         })
 
         viewModel.isLoading.observe(viewLifecycleOwner, Observer { isLoading ->
-            // Cambiar visibilidad del contenedor completo, no solo del progressBar
+            android.util.Log.d("ForumFragment", "Observer: isLoading cambió a $isLoading")
+            
+            // Detener SwipeRefreshLayout
+            binding.swipeRefreshLayout.isRefreshing = false
+            
+            // Cambiar visibilidad del contenedor completo
             binding.layoutLoading.visibility = if (isLoading) View.VISIBLE else View.GONE
+            android.util.Log.d("ForumFragment", "layoutLoading.visibility establecido a ${if (isLoading) "VISIBLE" else "GONE"}")
+            android.util.Log.d("ForumFragment", "swipeRefreshLayout.isRefreshing establecido a false")
         })
 
         viewModel.errorMessage.observe(viewLifecycleOwner, Observer { message ->
             message?.let {
+                android.util.Log.d("ForumFragment", "Observer: errorMessage = $it")
                 Toast.makeText(context, it, Toast.LENGTH_LONG).show()
                 
                 // Si hay error de conexión, mostrar opción de recargar
@@ -105,6 +114,12 @@ class ForumFragment : Fragment() {
             Toast.makeText(context, "Recargando posts desde el servidor...", Toast.LENGTH_SHORT).show()
             viewModel.forceReloadFromApi()
             true
+        }
+        
+        // Configurar SwipeRefreshLayout para recargar al hacer swipe down
+        binding.swipeRefreshLayout.setOnRefreshListener {
+            android.util.Log.d("ForumFragment", "SwipeRefreshLayout: Usuario hizo swipe down, recargando posts...")
+            viewModel.loadPosts()
         }
     }
 

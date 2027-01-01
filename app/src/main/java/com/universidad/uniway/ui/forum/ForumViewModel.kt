@@ -62,12 +62,13 @@ class ForumViewModel(private val context: Context) : ViewModel() {
     private val tokenManager = TokenManager(context)
 
     fun loadPosts() {
+        android.util.Log.d("ForumViewModel", "=== loadPosts() INICIADO ===")
         _isLoading.value = true
-        
-        android.util.Log.d("ForumViewModel", "=== DEBUG: Cargando posts desde API ===")
+        android.util.Log.d("ForumViewModel", "_isLoading establecido a TRUE")
         
         viewModelScope.launch {
             try {
+                android.util.Log.d("ForumViewModel", "Llamando a apiRepository.getPosts()...")
                 when (val result = apiRepository.getPosts()) {
                     is ApiResult.Success -> {
                         // Convertir posts de la API al formato local
@@ -98,6 +99,7 @@ class ForumViewModel(private val context: Context) : ViewModel() {
                     }
                     is ApiResult.Loading -> {
                         // Ya está manejado por _isLoading
+                        android.util.Log.d("ForumViewModel", "Estado: Loading")
                     }
                 }
             } catch (e: Exception) {
@@ -105,7 +107,9 @@ class ForumViewModel(private val context: Context) : ViewModel() {
                 _errorMessage.value = "Error inesperado: ${e.message}"
             } finally {
                 // SIEMPRE ocultar el indicador de carga, sin importar el resultado
+                android.util.Log.d("ForumViewModel", "FINALLY: Estableciendo _isLoading a FALSE")
                 _isLoading.value = false
+                android.util.Log.d("ForumViewModel", "=== loadPosts() FINALIZADO ===")
             }
         }
     }
