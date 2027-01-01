@@ -10,6 +10,7 @@ data class Post(
     val authorId: String = "",
     val authorName: String = "",
     val authorRole: UserRole = UserRole.STUDENT,
+    val authorProgram: String = "",  // Programa académico del autor
     val content: String = "",
     val postType: PostType = PostType.GENERAL,
     val isPinned: Boolean = false,

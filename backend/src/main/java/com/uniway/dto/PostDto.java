@@ -9,6 +9,7 @@ public class PostDto {
     private String authorId;
     private String authorName;
     private String authorRole;
+    private String authorProgram;
     private String content;
     private PostType postType;
     private PostPriority priority;
@@ -46,6 +47,9 @@ public class PostDto {
     
     public String getAuthorRole() { return authorRole; }
     public void setAuthorRole(String authorRole) { this.authorRole = authorRole; }
+    
+    public String getAuthorProgram() { return authorProgram; }
+    public void setAuthorProgram(String authorProgram) { this.authorProgram = authorProgram; }
     
     public String getContent() { return content; }
     public void setContent(String content) { this.content = content; }

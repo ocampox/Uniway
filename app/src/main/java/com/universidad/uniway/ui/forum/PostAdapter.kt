@@ -32,7 +32,7 @@ class PostAdapter(
     class PostViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val imageViewAvatar: ImageView = itemView.findViewById(R.id.imageViewAvatar)
         val textViewAuthor: TextView = itemView.findViewById(R.id.textViewAuthor)
-        val textViewTimestamp: TextView = itemView.findViewById(R.id.textViewTimestamp)
+        val textViewProgram: TextView = itemView.findViewById(R.id.textViewProgram)
         val textViewPostType: TextView = itemView.findViewById(R.id.textViewPostType)
         val textViewContent: TextView = itemView.findViewById(R.id.textViewContent)
         val buttonLike: MaterialButton = itemView.findViewById(R.id.layoutLike)
@@ -64,7 +64,11 @@ class PostAdapter(
         
         // Configurar información básica
         holder.textViewAuthor.text = post.authorName
-        holder.textViewTimestamp.text = formatTimestamp(post.timestamp)
+        holder.textViewProgram.text = if (post.authorProgram.isNotEmpty()) {
+            post.authorProgram
+        } else {
+            "Programa no especificado"
+        }
         holder.textViewContent.text = post.content
         holder.buttonLike.text = post.likeCount.toString()
         holder.buttonDislike.text = post.dislikeCount.toString()

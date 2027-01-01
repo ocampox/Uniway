@@ -47,13 +47,14 @@
             app:layout_constraintEnd_toStartOf="@id/textViewPostType" />
 
         <TextView
-            android:id="@+id/textViewTimestamp"
+            android:id="@+id/textViewProgram"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/spacing_sm"
-            android:text="Hace 2 horas"
+            android:text="Programa Académico"
             android:textAppearance="@style/TextAppearance.UniWay.Caption"
             android:maxLines="1"
+            android:ellipsize="end"
             app:layout_constraintBottom_toBottomOf="@id/imageViewAvatar"
             app:layout_constraintStart_toEndOf="@id/imageViewAvatar"
             app:layout_constraintEnd_toStartOf="@id/textViewPostType" />

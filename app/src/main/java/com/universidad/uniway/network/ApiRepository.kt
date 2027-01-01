@@ -337,6 +337,7 @@ class ApiRepository {
             authorId = postResponse.authorId,
             authorName = postResponse.authorName,
             authorRole = try { UserRole.valueOf(postResponse.authorRole) } catch (e: Exception) { UserRole.STUDENT },
+            authorProgram = postResponse.authorProgram ?: "Programa no especificado",
             content = postResponse.content,
             postType = try { PostType.valueOf(postResponse.postType) } catch (e: Exception) { PostType.GENERAL },
             isPinned = postResponse.isPinned,
@@ -352,7 +353,6 @@ class ApiRepository {
             commentCount = postResponse.commentCount.toInt(),
             isLiked = postResponse.isLiked,
             isDisliked = postResponse.isDisliked,
-
             isApproved = postResponse.isApproved
         )
     }

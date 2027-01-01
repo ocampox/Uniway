@@ -432,6 +432,7 @@ data class PostResponse(
     val authorId: String,
     val authorName: String,
     val authorRole: String,
+    val authorProgram: String?,
     val content: String,
     val postType: String,
     val priority: String,
@@ -444,8 +445,7 @@ data class PostResponse(
     val dislikeCount: Long,
     val commentCount: Long,
     val isLiked: Boolean,
-    val isDisliked: Boolean,
-
+    val isDisliked: Boolean
 )
 
 data class CreatePostResponse(

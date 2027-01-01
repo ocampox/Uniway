@@ -692,6 +692,7 @@ public class PostService {
         dto.setAuthorId(post.getAuthor().getId());
         dto.setAuthorName(post.getAuthor().getFullName());
         dto.setAuthorRole(post.getAuthor().getRole().toString());
+        dto.setAuthorProgram(post.getAuthor().getProgram() != null ? post.getAuthor().getProgram() : "Programa no especificado");
         dto.setContent(post.getContent());
         dto.setPostType(post.getPostType());
         dto.setPriority(post.getPriority());
