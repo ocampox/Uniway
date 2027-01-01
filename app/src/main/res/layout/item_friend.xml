@@ -21,26 +21,17 @@
         android:padding="@dimen/spacing_sm">
 
         <!-- Avatar -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardAvatar"
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/imageViewAvatar"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            app:cardCornerRadius="24dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp"
+            android:scaleType="centerCrop"
+            android:contentDescription="Avatar del amigo"
+            android:src="@drawable/ic_profile"
+            app:shapeAppearanceOverlay="@style/CircleImageView"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
-
-            <ImageView
-                android:id="@+id/imageViewAvatar"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:scaleType="centerCrop"
-                android:contentDescription="Avatar del amigo"
-                android:src="@drawable/ic_profile"
-                tools:src="@drawable/ic_profile" />
-
-        </com.google.android.material.card.MaterialCardView>
+            app:layout_constraintTop_toTopOf="parent"
+            tools:src="@drawable/ic_profile" />
 
         <!-- Indicador de estado en línea -->
         <View
@@ -49,8 +40,8 @@
             android:layout_height="12dp"
             android:background="@drawable/bg_online_indicator"
             android:visibility="gone"
-            app:layout_constraintEnd_toEndOf="@id/cardAvatar"
-            app:layout_constraintBottom_toBottomOf="@id/cardAvatar"
+            app:layout_constraintEnd_toEndOf="@id/imageViewAvatar"
+            app:layout_constraintBottom_toBottomOf="@id/imageViewAvatar"
             tools:visibility="visible" />
 
         <!-- Nombre del amigo -->
@@ -66,8 +57,8 @@
             android:textAppearance="@style/TextAppearance.UniWay.Subtitle1"
             android:textColor="@color/on_surface"
             app:layout_constraintEnd_toStartOf="@id/buttonOptions"
-            app:layout_constraintStart_toEndOf="@id/cardAvatar"
-            app:layout_constraintTop_toTopOf="@id/cardAvatar"
+            app:layout_constraintStart_toEndOf="@id/imageViewAvatar"
+            app:layout_constraintTop_toTopOf="@id/imageViewAvatar"
             tools:text="María González" />
 
         <!-- Programa académico -->
@@ -84,7 +75,7 @@
             android:textAppearance="@style/TextAppearance.UniWay.Caption"
             android:textColor="@color/text_secondary"
             app:layout_constraintEnd_toStartOf="@id/buttonOptions"
-            app:layout_constraintStart_toEndOf="@id/cardAvatar"
+            app:layout_constraintStart_toEndOf="@id/imageViewAvatar"
             app:layout_constraintTop_toBottomOf="@id/textViewName"
             tools:text="Ingeniería de Sistemas" />
 
@@ -102,7 +93,7 @@
             android:textAppearance="@style/TextAppearance.UniWay.Caption"
             android:textColor="@color/text_tertiary"
             app:layout_constraintEnd_toStartOf="@id/buttonOptions"
-            app:layout_constraintStart_toEndOf="@id/cardAvatar"
+            app:layout_constraintStart_toEndOf="@id/imageViewAvatar"
             app:layout_constraintTop_toBottomOf="@id/textViewProgram"
             tools:text="En línea" />
 

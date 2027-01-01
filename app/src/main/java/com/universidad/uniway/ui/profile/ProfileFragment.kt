@@ -248,9 +248,16 @@ class ProfileFragment : Fragment() {
             // Crear archivo temporal para la imagen recortada
             val timeStamp = System.currentTimeMillis()
             val fileName = if (isProfilePhoto) "profile_$timeStamp.jpg" else "card_$timeStamp.jpg"
-            val destinationUri = Uri.fromFile(java.io.File(requireContext().cacheDir, fileName))
+            val destinationFile = File(requireContext().cacheDir, fileName)
             
-            val uCrop = com.yalantis.ucrop.UCrop.of(sourceUri, destinationUri)
+            // Usar FileProvider para obtener URI segura
+            val destinationUri = androidx.core.content.FileProvider.getUriForFile(
+                requireContext(),
+                "${requireContext().packageName}.fileprovider",
+                destinationFile
+            )
+            
+            val uCrop = UCrop.of(sourceUri, destinationUri)
             
             if (isProfilePhoto) {
                 // Foto de perfil: recorte cuadrado 1:1 (circular)
@@ -269,7 +276,7 @@ class ProfileFragment : Fragment() {
             }
         } catch (e: Exception) {
             android.util.Log.e("ProfileFragment", "Error starting crop activity", e)
-            Toast.makeText(context, "Error al abrir editor de imagen", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Error al abrir editor de imagen: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
     
@@ -299,6 +306,10 @@ class ProfileFragment : Fragment() {
         options.setHideBottomControls(false)
         options.setShowCropGrid(true)
         options.setShowCropFrame(true)
+        
+        // Configuración de la toolbar para respetar system bars
+        options.setToolbarCancelDrawable(R.drawable.ic_close)
+        options.setToolbarCropDrawable(R.drawable.ic_check)
         
         return options
     }

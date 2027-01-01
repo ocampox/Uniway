@@ -67,39 +67,46 @@ class ForumViewModel(private val context: Context) : ViewModel() {
         android.util.Log.d("ForumViewModel", "=== DEBUG: Cargando posts desde API ===")
         
         viewModelScope.launch {
-            when (val result = apiRepository.getPosts()) {
-                is ApiResult.Success -> {
-                    // Convertir posts de la API al formato local
-                    android.util.Log.d("ForumViewModel", "✅ Posts obtenidos de la API: ${result.data.size}")
-                    val posts = result.data.map { postResponse ->
-                        android.util.Log.d("ForumViewModel", "Post: ${postResponse.authorName} - ${postResponse.content.take(50)}...")
-                        apiRepository.convertToPost(postResponse)
+            try {
+                when (val result = apiRepository.getPosts()) {
+                    is ApiResult.Success -> {
+                        // Convertir posts de la API al formato local
+                        android.util.Log.d("ForumViewModel", "✅ Posts obtenidos de la API: ${result.data.size}")
+                        val posts = result.data.map { postResponse ->
+                            android.util.Log.d("ForumViewModel", "Post: ${postResponse.authorName} - ${postResponse.content.take(50)}...")
+                            apiRepository.convertToPost(postResponse)
+                        }
+                        _posts.value = posts
+                        android.util.Log.d("ForumViewModel", "Posts convertidos y asignados: ${posts.size}")
+                        
+                        // Limpiar mensaje de error si la carga fue exitosa
+                        _errorMessage.value = null
                     }
-                    _posts.value = posts
-                    android.util.Log.d("ForumViewModel", "Posts convertidos y asignados: ${posts.size}")
-                    
-                    // Limpiar mensaje de error si la carga fue exitosa
-                    _errorMessage.value = null
-                }
-                is ApiResult.Error -> {
-                    // Error en API, cargar posts mock como fallback
-                    android.util.Log.e("ForumViewModel", "❌ Error al cargar posts de la API: ${result.message}")
-                    android.util.Log.e("ForumViewModel", "Código de error: ${result.code}")
-                    
-                    // NO cargar posts mock automáticamente, mostrar error
-                    _errorMessage.value = "Error de conexión: ${result.message}. Verifica que el backend esté ejecutándose."
-                    
-                    // Solo cargar posts mock si no hay posts actuales
-                    if (_posts.value.isNullOrEmpty()) {
-                        android.util.Log.w("ForumViewModel", "Cargando posts mock como fallback")
-                        loadMockPosts()
+                    is ApiResult.Error -> {
+                        // Error en API, cargar posts mock como fallback
+                        android.util.Log.e("ForumViewModel", "❌ Error al cargar posts de la API: ${result.message}")
+                        android.util.Log.e("ForumViewModel", "Código de error: ${result.code}")
+                        
+                        // NO cargar posts mock automáticamente, mostrar error
+                        _errorMessage.value = "Error de conexión: ${result.message}. Verifica que el backend esté ejecutándose."
+                        
+                        // Solo cargar posts mock si no hay posts actuales
+                        if (_posts.value.isNullOrEmpty()) {
+                            android.util.Log.w("ForumViewModel", "Cargando posts mock como fallback")
+                            loadMockPosts()
+                        }
+                    }
+                    is ApiResult.Loading -> {
+                        // Ya está manejado por _isLoading
                     }
                 }
-                is ApiResult.Loading -> {
-                    // Ya está manejado por _isLoading
-                }
+            } catch (e: Exception) {
+                android.util.Log.e("ForumViewModel", "❌ Excepción al cargar posts: ${e.message}", e)
+                _errorMessage.value = "Error inesperado: ${e.message}"
+            } finally {
+                // SIEMPRE ocultar el indicador de carga, sin importar el resultado
+                _isLoading.value = false
             }
-            _isLoading.value = false
         }
     }
     

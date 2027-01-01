@@ -121,7 +121,7 @@ class ForumFragment : Fragment() {
 
     private fun onPostClick(post: Post) {
         // TODO: Abrir detalle del post
-        Toast.makeText(context, "Ver post: ${post.content.take(20)}...", Toast.LENGTH_SHORT).show()
+        // Por ahora no hace nada al tocar el post
     }
 
     private fun onLikeClick(post: Post) {
