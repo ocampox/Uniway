@@ -47,6 +47,9 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
     private val _friendRequests = MutableLiveData<List<FriendRequest>>()
     val friendRequests: LiveData<List<FriendRequest>> = _friendRequests
 
+    private val _sentFriendRequests = MutableLiveData<List<FriendRequest>>()
+    val sentFriendRequests: LiveData<List<FriendRequest>> = _sentFriendRequests
+
     // LiveData para contador de solicitudes pendientes (Requirement 2.1)
     private val _pendingRequestCount = MutableLiveData<Int>()
     val pendingRequestCount: LiveData<Int> = _pendingRequestCount
@@ -83,6 +86,7 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
             isInitialized = true
             loadFriends()
             loadFriendRequests()
+            loadSentFriendRequests()
         }
     }
 
@@ -126,6 +130,28 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
             }.onFailure { exception ->
                 Log.e(TAG, "Error loading friend requests", exception)
                 _error.value = "Error al cargar solicitudes: ${exception.message}"
+            }
+
+            _isLoadingRequests.value = false
+        }
+    }
+
+    /**
+     * Carga las solicitudes de amistad enviadas.
+     */
+    fun loadSentFriendRequests() {
+        viewModelScope.launch {
+            _isLoadingRequests.value = true
+
+            val result = friendRepository.getSentFriendRequests()
+            result.onSuccess { requests ->
+                Log.d(TAG, "Loaded ${requests.size} sent friend requests")
+                // Ordenar por fecha más reciente primero
+                val sortedRequests = requests.sortedByDescending { it.createdAt }
+                _sentFriendRequests.value = sortedRequests
+            }.onFailure { exception ->
+                Log.e(TAG, "Error loading sent friend requests", exception)
+                _error.value = "Error al cargar solicitudes enviadas: ${exception.message}"
             }
 
             _isLoadingRequests.value = false
@@ -217,8 +243,8 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
                 _successMessage.value = "Solicitud cancelada"
                 _friendshipStatus.value = com.universidad.uniway.data.model.FriendshipStatus.NONE
                 
-                // Recargar solicitudes si estamos en la pantalla de solicitudes
-                loadFriendRequests()
+                // Recargar solicitudes enviadas
+                loadSentFriendRequests()
             }.onFailure { exception ->
                 Log.e(TAG, "Error canceling friend request", exception)
                 _error.value = "Error al cancelar solicitud: ${exception.message}"
@@ -226,6 +252,13 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
 
             _isLoading.value = false
         }
+    }
+
+    /**
+     * Cancela una solicitud de amistad por objeto FriendRequest.
+     */
+    fun cancelFriendRequest(request: FriendRequest) {
+        cancelFriendRequest(request.id)
     }
 
     /**
@@ -299,6 +332,7 @@ class FriendsViewModel(application: Application) : AndroidViewModel(application)
     fun refresh() {
         loadFriends()
         loadFriendRequests()
+        loadSentFriendRequests()
     }
 
     /**

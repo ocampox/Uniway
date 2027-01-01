@@ -60,6 +60,23 @@ class FriendRepository(
         }
     }
 
+    suspend fun getSentFriendRequests(): Result<List<FriendRequest>> {
+        return withContext(Dispatchers.IO) {
+            try {
+                val response = apiService.getSentFriendRequests(authHeader, userIdHeader)
+
+                if (response.isSuccessful && response.body() != null) {
+                    Result.success(response.body()!!.requests.map { it.toModel() })
+                } else {
+                    Result.failure(Exception("Error getting sent friend requests: ${response.code()}"))
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Exception getting sent friend requests", e)
+                Result.failure(e)
+            }
+        }
+    }
+
     suspend fun acceptFriendRequest(requestId: String): Result<Friend> {
         return withContext(Dispatchers.IO) {
             try {

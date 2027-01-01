@@ -189,6 +189,12 @@ interface ApiService {
         @Header("User-Id") currentUserId: String? = null
     ): Response<com.universidad.uniway.network.dto.FriendRequestListResponseDto>
 
+    @GET("friends/requests/sent")
+    suspend fun getSentFriendRequests(
+        @Header("Authorization") token: String,
+        @Header("User-Id") currentUserId: String? = null
+    ): Response<com.universidad.uniway.network.dto.FriendRequestListResponseDto>
+
     @POST("friends/accept/{requestId}")
     suspend fun acceptFriendRequest(
         @Header("Authorization") token: String,

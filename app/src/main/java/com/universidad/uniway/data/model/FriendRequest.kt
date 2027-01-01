@@ -29,28 +29,31 @@ data class FriendRequest(
     
     /** ID del usuario que envió la solicitud */
     val senderId: String,
-    
     /** Nombre del usuario que envió la solicitud */
     val senderName: String,
-    
     /** Email del usuario que envió la solicitud */
     val senderEmail: String,
-    
     /** URL de la foto de perfil del remitente (nullable) */
     val senderProfileImageUrl: String? = null,
-    
     /** Programa académico del remitente */
     val senderProgram: String? = null,
     
     /** ID del usuario que recibió la solicitud */
     val receiverId: String,
+    /** Nombre del usuario que recibió la solicitud */
+    val receiverName: String? = null,
+    /** Email del usuario que recibió la solicitud */
+    val receiverEmail: String? = null,
+    /** URL de la foto de perfil del receptor (nullable) */
+    val receiverProfileImageUrl: String? = null,
+    /** Programa académico del receptor */
+    val receiverProgram: String? = null,
     
     /** Estado actual de la solicitud */
     val status: FriendRequestStatus,
     
     /** Fecha cuando se creó la solicitud */
     val createdAt: LocalDateTime,
-    
     /** Fecha de la última actualización (aceptación/rechazo) */
     val updatedAt: LocalDateTime? = null
 ) {

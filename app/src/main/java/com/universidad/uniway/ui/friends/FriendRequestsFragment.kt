@@ -8,10 +8,11 @@ import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.tabs.TabLayout
 import com.universidad.uniway.databinding.FragmentFriendRequestsBinding
 
 /**
- * Fragment que muestra las solicitudes de amistad pendientes.
+ * Fragment que muestra las solicitudes de amistad pendientes (recibidas y enviadas).
  * Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6
  */
 class FriendRequestsFragment : Fragment() {
@@ -27,7 +28,10 @@ class FriendRequestsFragment : Fragment() {
         )[FriendsViewModel::class.java]
     }
 
-    private lateinit var requestAdapter: FriendRequestAdapter
+    private lateinit var receivedRequestAdapter: FriendRequestAdapter
+    private lateinit var sentRequestAdapter: SentFriendRequestAdapter
+    
+    private var currentTab = 0 // 0 = Recibidas, 1 = Enviadas
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -41,8 +45,24 @@ class FriendRequestsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        setupTabs()
         setupRecyclerView()
         observeViewModel()
+    }
+
+    /**
+     * Configura las pestañas para recibidas/enviadas
+     */
+    private fun setupTabs() {
+        binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab?) {
+                currentTab = tab?.position ?: 0
+                updateRecyclerViewForTab()
+            }
+
+            override fun onTabUnselected(tab: TabLayout.Tab?) {}
+            override fun onTabReselected(tab: TabLayout.Tab?) {}
+        })
     }
 
     /**
@@ -50,7 +70,7 @@ class FriendRequestsFragment : Fragment() {
      * Requirement 2.2, 2.6
      */
     private fun setupRecyclerView() {
-        requestAdapter = FriendRequestAdapter(
+        receivedRequestAdapter = FriendRequestAdapter(
             onAcceptClick = { request ->
                 showAcceptDialog(request)
             },
@@ -59,24 +79,53 @@ class FriendRequestsFragment : Fragment() {
             }
         )
 
-        binding.recyclerViewRequests.adapter = requestAdapter
+        sentRequestAdapter = SentFriendRequestAdapter(
+            onCancelClick = { request ->
+                showCancelDialog(request)
+            }
+        )
+
+        // Inicialmente mostrar solicitudes recibidas
+        binding.recyclerViewRequests.adapter = receivedRequestAdapter
+    }
+
+    /**
+     * Actualiza el adapter del RecyclerView según la pestaña seleccionada
+     */
+    private fun updateRecyclerViewForTab() {
+        when (currentTab) {
+            0 -> { // Recibidas
+                binding.recyclerViewRequests.adapter = receivedRequestAdapter
+                val requests = viewModel.friendRequests.value ?: emptyList()
+                receivedRequestAdapter.submitList(requests)
+                updateEmptyState(requests.isEmpty(), "recibidas")
+            }
+            1 -> { // Enviadas
+                binding.recyclerViewRequests.adapter = sentRequestAdapter
+                val requests = viewModel.sentFriendRequests.value ?: emptyList()
+                sentRequestAdapter.submitList(requests)
+                updateEmptyState(requests.isEmpty(), "enviadas")
+            }
+        }
     }
 
     /**
      * Observa los cambios en el ViewModel.
      */
     private fun observeViewModel() {
-        // Observar solicitudes de amistad (Requirement 2.2)
+        // Observar solicitudes recibidas (Requirement 2.2)
         viewModel.friendRequests.observe(viewLifecycleOwner) { requests ->
-            requestAdapter.submitList(requests)
+            if (currentTab == 0) {
+                receivedRequestAdapter.submitList(requests)
+                updateEmptyState(requests.isEmpty(), "recibidas")
+            }
+        }
 
-            // Mostrar/ocultar empty state
-            if (requests.isEmpty()) {
-                binding.layoutEmptyState.visibility = View.VISIBLE
-                binding.recyclerViewRequests.visibility = View.GONE
-            } else {
-                binding.layoutEmptyState.visibility = View.GONE
-                binding.recyclerViewRequests.visibility = View.VISIBLE
+        // Observar solicitudes enviadas
+        viewModel.sentFriendRequests.observe(viewLifecycleOwner) { requests ->
+            if (currentTab == 1) {
+                sentRequestAdapter.submitList(requests)
+                updateEmptyState(requests.isEmpty(), "enviadas")
             }
         }
 
@@ -91,6 +140,7 @@ class FriendRequestsFragment : Fragment() {
                 Snackbar.make(binding.root, it, Snackbar.LENGTH_LONG)
                     .setAction("Reintentar") {
                         viewModel.loadFriendRequests()
+                        viewModel.loadSentFriendRequests()
                     }
                     .show()
                 viewModel.clearError()
@@ -103,6 +153,31 @@ class FriendRequestsFragment : Fragment() {
                 Snackbar.make(binding.root, it, Snackbar.LENGTH_SHORT).show()
                 viewModel.clearSuccessMessage()
             }
+        }
+    }
+
+    /**
+     * Actualiza el estado vacío según las solicitudes
+     */
+    private fun updateEmptyState(isEmpty: Boolean, type: String) {
+        if (isEmpty) {
+            binding.layoutEmptyState.visibility = View.VISIBLE
+            binding.recyclerViewRequests.visibility = View.GONE
+            
+            binding.textViewEmptyTitle.text = when (type) {
+                "recibidas" -> "No tienes solicitudes pendientes"
+                "enviadas" -> "No has enviado solicitudes"
+                else -> "No hay solicitudes"
+            }
+            
+            binding.textViewEmptyMessage.text = when (type) {
+                "recibidas" -> "Cuando recibas solicitudes de amistad\naparecerán aquí"
+                "enviadas" -> "Las solicitudes que envíes\naparecerán aquí"
+                else -> ""
+            }
+        } else {
+            binding.layoutEmptyState.visibility = View.GONE
+            binding.recyclerViewRequests.visibility = View.VISIBLE
         }
     }
 
@@ -137,6 +212,20 @@ class FriendRequestsFragment : Fragment() {
                 // Requirement 2.5: Ignorar solicitud
                 viewModel.ignoreFriendRequest(request)
             }
+            .show()
+    }
+
+    /**
+     * Muestra diálogo de confirmación para cancelar solicitud enviada.
+     */
+    private fun showCancelDialog(request: com.universidad.uniway.data.model.FriendRequest) {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Cancelar solicitud")
+            .setMessage("¿Estás seguro de que deseas cancelar la solicitud enviada a ${request.receiverName}?")
+            .setPositiveButton("Cancelar solicitud") { _, _ ->
+                viewModel.cancelFriendRequest(request)
+            }
+            .setNegativeButton("No", null)
             .show()
     }
 

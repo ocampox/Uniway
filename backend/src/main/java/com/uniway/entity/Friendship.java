@@ -34,7 +34,12 @@ import java.time.LocalDateTime;
  * Requirements: 1.3, 3.1
  */
 @Entity
-@Table(name = "friendships")
+@Table(name = "friendships",
+    uniqueConstraints = @UniqueConstraint(
+        columnNames = {"user_id_1", "user_id_2"},
+        name = "uk_friendship_user_pair"
+    )
+)
 @EntityListeners(AuditingEntityListener.class) // Habilita auditoría automática (createdAt)
 public class Friendship {
     

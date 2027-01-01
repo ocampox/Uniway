@@ -57,6 +57,18 @@ data class FriendRequestResponseDto(
     @SerializedName("receiverId")
     val receiverId: String,
 
+    @SerializedName("receiverName")
+    val receiverName: String?,
+
+    @SerializedName("receiverEmail")
+    val receiverEmail: String?,
+
+    @SerializedName(value = "receiverProfileImageUrl", alternate = ["receiverProfileUrl"])
+    val receiverProfileImageUrl: String?,
+
+    @SerializedName("receiverProgram")
+    val receiverProgram: String?,
+
     @SerializedName("status")
     val status: String,
 
@@ -75,6 +87,10 @@ data class FriendRequestResponseDto(
             senderProfileImageUrl = senderProfileImageUrl,
             senderProgram = senderProgram,
             receiverId = receiverId,
+            receiverName = receiverName,
+            receiverEmail = receiverEmail,
+            receiverProfileImageUrl = receiverProfileImageUrl,
+            receiverProgram = receiverProgram,
             status = when (status.uppercase()) {
                 "ACCEPTED" -> FriendRequestStatus.ACCEPTED
                 "REJECTED" -> FriendRequestStatus.REJECTED

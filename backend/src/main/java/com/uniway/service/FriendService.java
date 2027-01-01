@@ -277,6 +277,31 @@ public class FriendService {
     }
     
     /**
+     * Obtiene las solicitudes de amistad pendientes enviadas por el usuario
+     * 
+     * @param userId ID del usuario del cual obtener solicitudes enviadas
+     * @return Lista de DTOs con las solicitudes enviadas
+     */
+    public List<FriendRequestResponseDto> getSentRequests(String userId) {
+        List<FriendRequest> requests = friendRequestRepository
+            .findBySenderIdAndStatusOrderByCreatedAtDesc(userId, RequestStatus.PENDING);
+        
+        List<FriendRequest> visibleRequests = new ArrayList<>();
+        for (FriendRequest request : requests) {
+            if (isExpired(request)) {
+                request.setStatus(RequestStatus.EXPIRED);
+                friendRequestRepository.save(request);
+                continue;
+            }
+            visibleRequests.add(request);
+        }
+        
+        return visibleRequests.stream()
+            .map(this::convertToResponseDto)
+            .collect(Collectors.toList());
+    }
+    
+    /**
      * Cuenta el número de solicitudes pendientes visibles recibidas por el usuario
      */
     public long countPendingRequests(String userId) {

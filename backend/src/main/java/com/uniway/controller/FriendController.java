@@ -88,6 +88,30 @@ public class FriendController {
         }
     }
 
+    @GetMapping("/requests/sent")
+    @Operation(summary = "Obtener solicitudes de amistad enviadas")
+    public ResponseEntity<?> getSentRequests(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestHeader(value = "User-Id", required = false) String userIdHeader) {
+        try {
+            String userId = authHeaderResolver.resolveUserId(authHeader, userIdHeader);
+            List<FriendRequestResponseDto> requests = friendService.getSentRequests(userId);
+            long count = requests.size();
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("requests", requests);
+            response.put("count", count);
+            response.put("totalCount", count);
+
+            return ResponseEntity.ok(response);
+        } catch (AuthHeaderResolver.UnauthorizedException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "Error al obtener solicitudes enviadas: " + e.getMessage()));
+        }
+    }
+
     @GetMapping("/requests/count")
     @Operation(summary = "Obtener conteo de solicitudes pendientes (para badge)")
     public ResponseEntity<?> getPendingRequestsCount(

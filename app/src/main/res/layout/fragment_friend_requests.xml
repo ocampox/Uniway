@@ -6,6 +6,30 @@
     android:layout_height="match_parent"
     android:background="@color/background">
 
+    <!-- TabLayout para Recibidas/Enviadas -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/surface"
+        app:tabMode="fixed"
+        app:tabGravity="fill"
+        app:tabIndicatorColor="@color/primary"
+        app:tabSelectedTextColor="@color/primary"
+        app:tabTextColor="@color/text_secondary"
+        app:layout_constraintTop_toTopOf="parent">
+        
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Recibidas" />
+        
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Enviadas" />
+    </com.google.android.material.tabs.TabLayout>
+
     <!-- RecyclerView para solicitudes -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerViewRequests"
@@ -14,7 +38,7 @@
         android:clipToPadding="false"
         android:paddingVertical="@dimen/spacing_xs"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tabLayout"
         app:layout_constraintBottom_toBottomOf="parent"
         tools:listitem="@layout/item_friend_request" />
 
@@ -27,7 +51,7 @@
         android:gravity="center"
         android:padding="@dimen/spacing_xl"
         android:visibility="gone"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toTopOf="@id/recyclerViewRequests"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -42,6 +66,7 @@
             android:alpha="0.5" />
 
         <TextView
+            android:id="@+id/textViewEmptyTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_md"
@@ -51,6 +76,7 @@
             android:gravity="center" />
 
         <TextView
+            android:id="@+id/textViewEmptyMessage"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_xs"
@@ -67,7 +93,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:visibility="gone"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toTopOf="@id/recyclerViewRequests"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
