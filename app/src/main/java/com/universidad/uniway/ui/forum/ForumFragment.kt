@@ -79,7 +79,8 @@ class ForumFragment : Fragment() {
         })
 
         viewModel.isLoading.observe(viewLifecycleOwner, Observer { isLoading ->
-            binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
+            // Cambiar visibilidad del contenedor completo, no solo del progressBar
+            binding.layoutLoading.visibility = if (isLoading) View.VISIBLE else View.GONE
         })
 
         viewModel.errorMessage.observe(viewLifecycleOwner, Observer { message ->
